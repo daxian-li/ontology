@@ -1,0 +1,50 @@
+wing: project_template
+rooms:
+- name: app
+  description: Files from app/
+  keywords:
+  - app
+  - app
+- name: memory
+  description: Files from memory/
+  keywords:
+  - memory
+  - memory
+- name: frontend
+  description: Files from frontend/
+  keywords:
+  - frontend
+  - frontend
+- name: configuration
+  description: Files from deploy/
+  keywords:
+  - configuration
+  - deploy
+- name: mcp
+  description: Files from mcp/
+  keywords:
+  - mcp
+  - mcp
+- name: documentation
+  description: Files from docs/
+  keywords:
+  - documentation
+  - docs
+- name: data
+  description: Files from data/
+  keywords:
+  - data
+  - data
+- name: testing
+  description: Files from tests/
+  keywords:
+  - testing
+  - tests
+- name: backend
+  description: Files from models/
+  keywords:
+  - backend
+  - models
+- name: general
+  description: Files that don't fit other rooms
+  keywords: []

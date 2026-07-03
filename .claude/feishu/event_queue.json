@@ -1,0 +1,19 @@
+{
+  "events": [
+    {
+      "id": "evt_001",
+      "type": "system_check",
+      "severity": "info",
+      "timestamp": "2026-06-07T17:30:00+08:00",
+      "message": "飞书 L1 通知推送配置完成，Loop 链路验证通过 ✅",
+      "detail": "FEISHU_WEBHOOK 已配置 | event_queue.json 就绪 | 推送 Loop 运行中",
+      "pushed": true
+    }
+  ],
+  "last_cleanup": "2026-06-07T17:30:00+08:00",
+  "config": {
+    "retention_days": 7,
+    "batch_threshold": 1,
+    "rate_limit_sec": 3
+  }
+}

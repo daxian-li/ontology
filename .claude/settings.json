@@ -1,0 +1,25 @@
+{
+  "plansDirectory": "plan",
+  "permissions": {
+    "allow": [
+      "Bash: pip install, npm install, npm run dev, npx *",
+      "Bash: pytest, vitest",
+      "Bash: uvicorn, npm run dev",
+      "Bash: git *",
+      "Bash: cat, head, tail, ls, find, grep, mkdir, cp, mv, rm"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "ExitPlanMode",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 .claude/hooks/rename_plan.py"
+          }
+        ]
+      }
+    ]
+  }
+}

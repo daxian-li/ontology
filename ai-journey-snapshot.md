@@ -1,0 +1,98 @@
+- generic [ref=e2]:
+  - generic [ref=e3]:
+    - heading "AI 应用之旅" [level=1] [ref=e4]
+    - generic [ref=e5]: WorkBuddy · 单人AI协作体系进化之路
+  - generic [ref=e6]:
+    - generic [ref=e7]:
+      - generic [ref=e8]: "1"
+      - generic [ref=e9]:
+        - generic [ref=e10]: 第一阶段：自用阶段
+        - generic [ref=e11]: 从分析自身工作开始，逐步用AI武装每一个环节
+    - generic [ref=e12]:
+      - generic [ref=e13]:
+        - generic [ref=e14]: "01"
+        - generic [ref=e15]: 分析
+        - generic [ref=e16]: 岗位 · 工作内容 + AI
+        - generic [ref=e17]:
+          - text: 梳理个人岗位职责和工作流程，识别AI可介入环节。
+          - text: 建立 WorkBuddy 工作台——所有项目、工具、记忆的统一入口。
+          - text: 从"我能用AI做什么"到"AI能帮我做什么"的思维转变。
+      - generic [ref=e18]:
+        - generic [ref=e19]: "02"
+        - generic [ref=e20]: 方案
+        - generic [ref=e21]: Plan 模式 · 如何做好规划
+        - generic [ref=e22]:
+          - text: 先plan再写码——Plan Agent 独立探索代码库，输出可执行方案。
+          - text: 用户确认方向后才动手实现，避免方向性返工。
+          - text: 架构决策、技术选型、多方案对比——Plan模式让AI从"执行者"升级为"参谋"。
+      - generic [ref=e23]:
+        - generic [ref=e24]: "03"
+        - generic [ref=e25]: +AI 落地
+        - generic [ref=e26]: 自动任务 + Skill 超市
+        - generic [ref=e27]:
+          - text: /loop 定时轮询：周期性自动检查，缓存窗口内高效运转。
+          - text: Ralph Loop：单一目标自动迭代修复，P0>0 自动循环。
+          - text: Skill 超市：review-guard 审查、MemPalace 记忆、Playwright 测试……
+          - text: 可复用的AI能力封装为 Skill，随用随取。
+      - generic [ref=e28]:
+        - generic [ref=e29]: "04"
+        - generic [ref=e30]: Reports
+        - generic [ref=e31]: PPT 还是 HTML ？
+        - generic [ref=e32]:
+          - text: 选择 HTML 作为汇报载体——
+          - text: ✓ 代码即文档，版本可追溯
+          - text: ✓ 丰富交互，响应式布局
+          - text: ✓ 无需额外工具，浏览器即看
+          - text: 从 article_pipeline 到管理体系汇报，数据可视化 + 结构化叙事。
+  - generic [ref=e33]:
+    - generic [ref=e34]:
+      - generic [ref=e35]: "2"
+      - generic [ref=e36]:
+        - generic [ref=e37]: 第二阶段：他用阶段
+        - generic [ref=e38]: 能力外溢——从自己用到赋能他人
+    - generic [ref=e39]:
+      - generic [ref=e40]:
+        - generic [ref=e41]: "01"
+        - generic [ref=e42]: Skill 共享
+        - generic [ref=e43]: 自建 Skill 他用
+        - generic [ref=e44]:
+          - text: 将自用阶段打磨成熟的 Skill 开放给他人。
+          - text: review-guard 审查引擎，全局部署，所有项目共用。
+          - text: MemPalace 记忆检索，MCP 全局注册 29 工具。
+          - text: 一次打磨，全员受益。
+      - generic [ref=e45]:
+        - generic [ref=e46]: "02"
+        - generic [ref=e47]: 系统开发
+        - generic [ref=e48]: 完整系统交付
+        - generic [ref=e49]:
+          - text: 从工具到产品级系统——
+          - text: · 财税工具开发（tax-saas）
+          - text: · 法务AI化（legal-services）
+          - text: · 解决方案管理（solution-management）
+          - text: 8步标准化流程，从开项到部署全链路管控。
+      - generic [ref=e50]:
+        - generic [ref=e51]: "03"
+        - generic [ref=e52]: MCP 服务
+        - generic [ref=e53]: 开放协议 · 生态对接
+        - generic [ref=e54]:
+          - text: MCP (Model Context Protocol) 标准化服务接口。
+          - text: MemPalace MCP、Playwright MCP……
+          - text: AI 可直接调用你的工具和服务。
+          - text: 从"人用AI"到"AI用你的工具"。
+  - generic [ref=e55]:
+    - generic [ref=e56]:
+      - generic [ref=e57]: "3"
+      - generic [ref=e58]:
+        - generic [ref=e59]: 第三阶段：Harness
+        - generic [ref=e60]: 从工具到体系——将所有能力编织成一张管理网络
+    - generic [ref=e61] [cursor=pointer]:
+      - generic [ref=e62]: ⚙️
+      - generic [ref=e63]: 管理体系汇报
+      - generic [ref=e64]:
+        - text: 项目全生命周期管控 · 五条铁律 · 8步标准化流程 · 三级自动化 · 四层风险防线
+        - text: 全局 9 层 20 项统一管理清单 · 三层记忆体系 · 跨模型审查引擎 · 端口/凭证/环境统一纳管
+        - link "打开完整汇报 →" [ref=e65]:
+          - /url: 管理体系汇报.html
+  - generic [ref=e66]:
+    - text: 从自用到他用，从工具到体系
+    - text: 一个人的AI团队，一个不断进化的WorkBuddy

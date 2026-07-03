@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "review": {
+      "command": "python",
+      "args": ["-m", "mcp.run", "mcp.server"],
+      "cwd": "/Users/huage/WorkBuddy/_project-template"
+    }
+  }
+}

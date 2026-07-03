@@ -1,0 +1,33 @@
+{
+  "name": "_project-template",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui"
+  },
+  "dependencies": {
+    "next": "^14.2",
+    "react": "^18.3",
+    "react-dom": "^18.3",
+    "lucide-react": "^0.400"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^18",
+    "typescript": "^5",
+    "tailwindcss": "^3.4",
+    "postcss": "^8",
+    "autoprefixer": "^10",
+    "@playwright/test": "^1.50",
+    "@testing-library/jest-dom": "^6.6",
+    "@testing-library/react": "^16.2",
+    "jsdom": "^25.0",
+    "vitest": "^3.0"
+  }
+}
