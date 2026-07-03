@@ -1,0 +1,138 @@
+{
+  "version": "2.1",
+  "description": "ontology 本体论管理引擎 — 迭代闸门控制文件",
+  "project_type": "FULLSTACK",
+  "review_mode": "standard",
+  "review_mode_options": {
+    "standard": "每步过渡均审查（Step0→1→2→...→7），适合大版本/新功能/高风险变更",
+    "simplified": "仅 2 节点审查：编码前（Step4→5）+ 部署前（Step6→7），中间步骤仅门禁检查"
+  },
+  "review_checklist": "docs/审查要点.md",
+  "steps": {
+    "0_project_definition": {
+      "label": "Step 0 — 项目定义层（刚性前置）",
+      "deliverable": "docs/整体方案_ontology_V1.0.md + docs/总体规划_ontology_V1.0.md",
+      "version_mode": "major",
+      "review_section": "Step 0 — 项目定义层",
+      "checks": [
+        "整体方案是否包含：业务背景、业务架构、技术架构、关键设计决策、与外部系统关系？",
+        "总体规划是否包含：迭代路线图、当前进度、关键指标、闸门状态？",
+        "定位是否与 项目定位声明.md 一致？",
+        "业务目标是否有可衡量的标准？（非模糊词）",
+        "关键决策是否有理由记录？",
+        "不做什么是否明确列出？",
+        "版本演进路线是否务实？",
+        "整体方案与总体规划之间是否一致？"
+      ],
+      "major_version": {
+        "description": "大版本 V1.0 — 完整输出",
+        "deliverable_full": "docs/整体方案_ontology_V1.0.md + docs/总体规划_ontology_V1.0.md"
+      },
+      "confirmed_by": null,
+      "confirmed_at": null
+    },
+    "1_requirements": {
+      "label": "Step 1 — 需求固化层",
+      "deliverable": "docs/结构化需求文档.md",
+      "review_section": "Step 1 — 需求固化层",
+      "checks": [
+        "需求是否完整覆盖上游方案的所有功能点？",
+        "每个功能域是否有对应需求？",
+        "排除项是否明确列出？",
+        "需求是否有明确的 P0/P1 优先级划分？"
+      ],
+      "confirmed_by": null,
+      "confirmed_at": null
+    },
+    "2_architecture": {
+      "label": "Step 2 — 架构定楼层",
+      "deliverable": "docs/技术架构设计方案.md（必须包含前端架构+前后端契约）",
+      "review_section": "Step 2 — 架构定楼层",
+      "checks": [
+        "每条需求是否在架构中有对应设计？",
+        "文档结构是否包含：目录结构、技术选型、系统架构、后端设计、前端设计、前后端契约、部署架构？",
+        "架构文件路径是否与 CLAUDE.md 目录红线一致？",
+        "是否包含图数据库/向量数据库选型论证？"
+      ],
+      "confirmed_by": null,
+      "confirmed_at": null
+    },
+    "3_rules": {
+      "label": "Step 3 — 规则约束层",
+      "deliverable": "CLAUDE.md 完善 + docs/编码规范与约束.md + 目录骨架落地 + 统一管理清单初始化",
+      "review_section": "Step 3 — 规则约束层",
+      "checks": [
+        "CLAUDE.md 是否包含全部必要板块？",
+        "编码规范是否已定义？",
+        "目录骨架是否已落地且与架构设计一致？",
+        ".iteration-gates.json 是否已初始化？",
+        "统一管理清单是否已初始化？"
+      ],
+      "confirmed_by": null,
+      "confirmed_at": null
+    },
+    "4_tasks_split": {
+      "label": "Step 4 — 拆分任务层",
+      "deliverable": "任务看板.md 中定义的任务清单（每个任务含验收标准）",
+      "review_section": "Step 4 — 拆分任务层",
+      "checks": [
+        "每条需求是否在任务拆解中有对应任务？",
+        "每个任务的验收标准是否可直接判定通过/不通过？",
+        "任务粒度是否合理？"
+      ],
+      "confirmed_by": null,
+      "confirmed_at": null
+    },
+    "5_coding": {
+      "label": "Step 5 — AI编码层",
+      "deliverable": "全部代码文件 + 测试通过 + 审查报告",
+      "review_section": "Step 5 — AI 编码层",
+      "checks": [
+        "编码是否覆盖了任务定义的全部功能点？",
+        "import的模块/调用的函数是否真实存在？（无幻觉引用）",
+        "代码风格是否与项目现有代码一致？",
+        "错误处理是否完整？",
+        "踩坑记录是否已更新？"
+      ],
+      "confirmed_by": null,
+      "confirmed_at": null
+    },
+    "6_testing": {
+      "label": "Step 6 — 标准化测试层",
+      "deliverable": "全部测试通过 + 审查报告",
+      "review_section": "Step 6 — 标准化测试层",
+      "checks": [
+        "测试是否覆盖核心链路 + 边界条件？",
+        "测试是否纯内存运行（无外部依赖）？",
+        "Mock 是否与真实接口一致？",
+        "踩坑记录是否已更新？"
+      ],
+      "confirmed_by": null,
+      "confirmed_at": null
+    },
+    "7_deploy": {
+      "label": "Step 7 — 迭代上线+维护层",
+      "deliverable": "安全加固确认 + Git Tag + 发版说明 + 部署验证通过",
+      "review_section": "Step 7 — 上线维护层",
+      "checks": [
+        "安全加固 Always Do 7 项是否全部通过？",
+        "Ask First 4 项是否需要人工确认？",
+        "Never Do 8 项是否全部合规？",
+        "回滚方案是否明确？",
+        "数据备份是否已执行？"
+      ],
+      "confirmed_by": null,
+      "confirmed_at": null
+    }
+  },
+  "cross_checks": {
+    "0→1": "整体方案+总体规划是否已输出并审查通过？V1.0 是否完整覆盖五大功能域？定位是否与项目定位声明一致？",
+    "1→2": "需求范围是否与项目定位一致？需求文档是否定稿？审查（docs/审查要点.md Step 1）是否通过？",
+    "2→3": "架构文档是否包含前端架构 + 前后端契约？图数据库/向量数据库选型是否论证充分？审查（docs/审查要点.md Step 2）是否通过？",
+    "3→4": "CLAUDE.md 是否填完？编码规范是否填完？目录骨架是否就绪？统一管理清单是否初始化？",
+    "4→5": "每个任务是否有验收标准？任务粒度是否合理？审查（docs/审查要点.md Step 4）是否通过？",
+    "5→6": "当前任务的所有测试是否已通过？编码审查是否通过？",
+    "6→7": "全部测试是否通过？测试审查是否通过？",
+    "7→完成": "安全加固清单是否逐项确认？部署验证是否通过？"
+  }
+}
