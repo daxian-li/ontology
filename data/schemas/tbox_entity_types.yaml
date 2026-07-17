@@ -1,0 +1,255 @@
+# TBox 实体类型定义 — 10 种核心实体类型 + 子分类体系
+# 每类型 8 元组: IRI / Name / Label / Definition / Properties / Parent / Subclass / Example
+# SchemaLoader 校验: name + label + definition 必填
+#
+# 子分类体系（element_type + extension_type）：
+# - element_type: 财税法规条款主题分类（18 类），用于 kg_nodes.element_type，公理/定理共用
+# - extension_type: 定理延伸类型（11 种），用于 kg_nodes.extension_type，仅 theorem 使用
+# - 关系：10 实体类型是顶层分类（"这是什么知识对象"），18+11 是子分类（"这条法规讲什么主题"）
+
+entity_types:
+  Regulation:
+    name: Regulation
+    label: 法规
+    definition: 税收法律/行政法规/部门规章/规范性文件，是公理（Axiom）的唯一来源
+    iri: ooe:tax/Regulation
+    parent: null
+    properties:
+      - name: doc_number
+        label: 文号
+        type: string
+      - name: effective_date
+        label: 生效日期
+        type: date
+      - name: authority_level
+        label: 效力层级
+        type: enum
+        values: [L1, L2, L3, L4]
+      - name: article_number
+        label: 条款编号
+        type: string
+      - name: full_text
+        label: 原文
+        type: text
+    example: "《中华人民共和国企业所得税法实施条例》第四十三条"
+
+  TaxType:
+    name: TaxType
+    label: 税种
+    definition: 增值税/企业所得税/个人所得税/印花税等税种定义
+    iri: ooe:tax/TaxType
+    parent: null
+    properties:
+      - name: tax_rate
+        label: 税率
+        type: string
+      - name: tax_base
+        label: 计税基础
+        type: string
+      - name: filing_period
+        label: 申报周期
+        type: string
+      - name: payment_deadline
+        label: 纳税期限
+        type: string
+    example: "增值税 — 一般纳税人税率 13%"
+
+  Enterprise:
+    name: Enterprise
+    label: 企业
+    definition: 纳税主体，包含纳税人识别号、身份、行业等画像信息
+    iri: ooe:tax/Enterprise
+    parent: null
+    properties:
+      - name: tax_id
+        label: 纳税人识别号
+        type: string
+      - name: taxpayer_type
+        label: 纳税人身份
+        type: enum
+        values: [general, small_scale]
+      - name: industry
+        label: 行业
+        type: string
+      - name: scale
+        label: 规模
+        type: enum
+        values: [small, medium, large]
+    example: "某科技有限公司 — 一般纳税人 — 信息技术服务业"
+
+  Tenant:
+    name: Tenant
+    label: 租户
+    definition: 多租户隔离边界，一个 Tenant = 一个 YCA 客户组织，包含 1+ User + 1+ Enterprise
+    iri: ooe:tax/Tenant
+    parent: null
+    properties:
+      - name: plan
+        label: 订阅计划
+        type: enum
+        values: [free, pro, enterprise]
+      - name: data_isolation_key
+        label: 数据隔离键
+        type: string
+    example: "某会计事务所的租户空间"
+
+  User:
+    name: User
+    label: 用户
+    definition: 租户下的操作者（会计/企业主/管理员），拥有人工审核和本体确认权限
+    iri: ooe:tax/User
+    parent: null
+    properties:
+      - name: username
+        label: 用户名
+        type: string
+      - name: role
+        label: 角色
+        type: enum
+        values: [admin, accountant, owner, viewer]
+    example: "张三 — 会计角色 — 某租户"
+
+  Scenario:
+    name: Scenario
+    label: 业务场景
+    definition: 触发问询的业务情境，关联税种和实体类型
+    iri: ooe:tax/Scenario
+    parent: null
+    properties:
+      - name: lifecycle_stage
+        label: 生命周期阶段
+        type: string
+      - name: related_tax_types
+        label: 关联税种
+        type: list
+    example: "业务招待费扣除 — 企业所得税 — 费用扣除"
+
+  Rule:
+    name: Rule
+    label: 规则
+    definition: IF-THEN 判断/计算规则，包含触发条件和结论
+    iri: ooe:tax/Rule
+    parent: null
+    properties:
+      - name: rule_type
+        label: 规则类型
+        type: enum
+        values: [limit, condition, calculation, time_limit]
+      - name: if_condition
+        label: 触发条件
+        type: json
+      - name: then_conclusion
+        label: 结论
+        type: json
+      - name: priority
+        label: 优先级
+        type: integer
+    example: "IF 费用用途=业务招待 THEN 扣除上限=min(发生额×60%, 营业收入×5‰)"
+
+  Parameter:
+    name: Parameter
+    label: 参数
+    definition: 阈值/税率/扣除率/限额值等可量化属性
+    iri: ooe:tax/Parameter
+    parent: null
+    properties:
+      - name: value
+        label: 数值
+        type: float
+      - name: unit
+        label: 单位
+        type: string
+      - name: expression
+        label: 计算表达式
+        type: string
+      - name: effective_period
+        label: 有效期间
+        type: string
+    example: "业务招待费扣除比例 = 60%"
+
+  Action:
+    name: Action
+    label: 操作
+    definition: 申报/备案/缴纳/认证等结构化可执行动作
+    iri: ooe:tax/Action
+    parent: null
+    properties:
+      - name: action_type
+        label: 动作类型
+        type: enum
+        values: [declaration_adjustment, tax_payment, filing, notification, account_adjustment, compliance_fix]
+      - name: authority
+        label: 执行权限
+        type: enum
+        values: [auto, accountant_confirm, admin_approve]
+      - name: deadline
+        label: 时限
+        type: string
+      - name: steps
+        label: 步骤
+        type: json
+    example: "纳税调增 — 会计确认 — 申报期内"
+
+  Risk:
+    name: Risk
+    label: 风险
+    definition: 税务/法律/合规风险点，标明等级和触发条件
+    iri: ooe:tax/Risk
+    parent: null
+    properties:
+      - name: risk_level
+        label: 风险等级
+        type: enum
+        values: [red, yellow, green]
+      - name: risk_type
+        label: 风险类型
+        type: enum
+        values: [tax, legal, compliance]
+      - name: trigger_condition
+        label: 触发条件
+        type: string
+      - name: consequence
+        label: 后果
+        type: string
+    example: "超限额列支 — 红色 — 税务风险 — 补税+滞纳金"
+
+# ── 子分类体系：财税法规条款主题分类 ──
+# 不替换 10 实体类型，而是作为 kg_nodes.element_type 和 kg_nodes.extension_type 的枚举值
+# 关系：10 实体类型 = 顶层分类（"这是什么知识对象"），18+11 = 子分类（"这条法规讲什么主题"）
+
+element_types:
+  # 实体要素（6项）
+  纳税义务人: "纳税人：负有纳税义务的单位和个人"
+  课税对象: "征税对象：税法规定征税的标的物（货物/服务/所得/财产等）"
+  计税依据: "计算应纳税额的根据（从价/从量/复合）"
+  税率: "应纳税额与计税依据的比例或定额（比例/定额/累进）"
+  纳税环节: "税法规定的征税阶段（一次课征/多次课征）"
+  纳税期限: "纳税计算期 + 税款缴库期"
+  # 程序要素（7项）
+  税务登记: "设立/变更/注销/报验登记"
+  账簿凭证发票管理: "账簿设置、凭证保管、发票印制与领用"
+  纳税申报: "申报义务、申报方式、延期申报"
+  税款征收: "征收方式、延期缴纳、税款追征、多缴退税"
+  税务检查: "检查权、检查程序、配合义务"
+  税收保全与强制执行: "保全措施、强制执行措施、离境清税"
+  税务争议处理: "行政复议、行政诉讼、处罚听证"
+  # 辅助要素（4项）
+  纳税地点: "税款缴纳的地理位置规则"
+  税收优惠: "免税/减税/抵免/退税/缓缴等优惠形式"
+  加成加倍征收: "加成征收、加倍征收等加重征收形式"
+  违章处理: "偷税/抗税/骗税/虚开发票等违章行为的法律后果"
+  # 征税主体（1项）
+  征税主体: "税务机关、海关等征税权力主体"
+
+extension_types:
+  身份认定: "纳税人身份的认定规则（一般纳税人/小规模纳税人等）"
+  程序义务: "纳税登记、申报、备案等程序性义务"
+  税率适用: "不同情形下的税率适用规则"
+  免税/减税: "免税、减税、退税的条件和规则"
+  不得扣除: "禁止税前扣除的项目规则"
+  视同/推定: "视同销售、核定征收等推定规则"
+  计算公式: "应纳税额、计税依据等的计算公式"
+  范围细化: "课税对象范围的具体细化（如X包括A、B、C）"
+  条件判断: "条件判断型规则（如满足X则适用Y）"
+  时效规则: "时间/期限相关规则"
+  救济程序: "行政复议、诉讼等救济程序"
