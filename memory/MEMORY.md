@@ -14,6 +14,15 @@
 
 ---
 
+## 行业追踪
+
+- [本体论行业动态周报](industry_weekly) — 每周一自动采集本体论/Palantir 行业文章，生成周报到 `docs/industry-reports/`。首批 6 篇文章已归档 MemPalace `ontology/industry-news`。6 个核心源头：知北、数据思考、智能化转型、智域探索者、正正AI杂说、代码萌新充电站。
+
+## 品牌架构
+
+- [YCA + OOE 双轮品牌](brand_yca_ooe) — 对外品牌「源策 YCA（YuanCe Agent）」面向 SMB 的企业决策Agent；内部技术品牌「OOE（OntoOrigin Engine）」本源本体引擎。YCA 是 OOE 的第一个应用实例。闭源 + 免费额度 + MCP 开放。
+
 ## 最新动态
 
-<!-- 最近的关键决策、变更、踩坑 -->
+- 2026-07-13: YCA + OOE 双轮品牌架构确立，开源策略全面转向闭源
+- 2026-07-03: 项目开项，OOE 方向回归引擎本质

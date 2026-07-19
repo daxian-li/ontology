@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OOE 改进管理面板</title>
+<style>
+:root {
+  --bg: #f8fafc; --surface: #fff; --border: #e2e8f0;
+  --text: #1e293b; --muted: #64748b; --faint: #94a3b8;
+  --brand: #6366f1; --brand-light: #eef2ff;
+  --green: #22c55e; --green-bg: #f0fdf4;
+  --amber: #f59e0b; --amber-bg: #fffbeb;
+  --blue: #3b82f6; --blue-bg: #eff6ff;
+  --red: #ef4444; --red-bg: #fef2f2;
+  --l0: #a855f7; --l0-bg: #faf5ff;
+  --l1: #3b82f6; --l1-bg: #eff6ff;
+  --l2: #14b8a6; --l2-bg: #f0fdfa;
+  --l3: #94a3b8; --l3-bg: #f8fafc;
+  --radius: 8px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); display:flex; min-height:100vh; }
+
+/* ── Sidebar ── */
+aside { width:200px; background:var(--surface); border-right:1px solid var(--border); display:flex; flex-direction:column; flex-shrink:0; position:fixed; top:0; bottom:0; left:0; z-index:50; }
+aside .logo { padding:16px 20px; font-size:15px; font-weight:700; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:8px; }
+aside .logo .dot { width:7px; height:7px; border-radius:50%; background:var(--green); }
+aside nav { flex:1; padding:12px 8px; display:flex; flex-direction:column; gap:2px; }
+aside nav button { display:flex; align-items:center; gap:10px; padding:10px 12px; border:none; background:none; color:var(--muted); font-size:13px; cursor:pointer; border-radius:6px; transition:all .15s; text-align:left; width:100%; }
+aside nav button:hover { background:var(--bg); color:var(--text); }
+aside nav button.active { background:var(--brand-light); color:var(--brand); font-weight:600; }
+aside .aside-footer { padding:12px; border-top:1px solid var(--border); font-size:11px; color:var(--faint); text-align:center; }
+
+/* ── Main ── */
+main { margin-left:200px; flex:1; overflow-y:auto; }
+
+/* ── Article List ── */
+.list-wrap { padding:24px; max-width:1000px; }
+.list-wrap h2 { font-size:18px; margin-bottom:4px; }
+.list-wrap .subtitle { font-size:13px; color:var(--faint); margin-bottom:20px; }
+.art-row { display:flex; align-items:center; justify-content:space-between; padding:14px 20px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); margin-bottom:6px; cursor:pointer; transition:all .15s; }
+.art-row:hover { border-color:var(--brand); box-shadow:0 1px 3px rgba(0,0,0,.06); }
+.art-row .left { flex:1; min-width:0; }
+.art-row .title { font-size:14px; font-weight:600; }
+.art-row .meta { font-size:12px; color:var(--faint); }
+.art-row .sug-badge { font-size:12px; padding:2px 10px; border-radius:999px; font-weight:500; white-space:nowrap; margin-left:12px; }
+.art-row .sug-badge.has { background:var(--brand-light); color:var(--brand); }
+.art-row .sug-badge.none { background:var(--bg); color:var(--faint); }
+
+/* ── Split View ── */
+.split-view { display:flex; height:calc(100vh - 0px); }
+.split-left { flex:6; overflow-y:auto; padding:24px 28px; border-right:1px solid var(--border); background:var(--surface); }
+.split-right { flex:4; overflow-y:auto; padding:24px 20px; background:var(--bg); min-width:380px; }
+.back-row { margin-bottom:16px; }
+.back-btn { font-size:13px; color:var(--brand); cursor:pointer; border:none; background:none; font-weight:500; }
+.back-btn:hover { text-decoration:underline; }
+.article-title { font-size:20px; font-weight:700; margin-bottom:4px; }
+.article-filename { font-size:12px; color:var(--faint); margin-bottom:20px; }
+.article-body { font-size:14px; line-height:1.9; }
+.article-body h1 { font-size:1.3em; margin:1em 0 .4em; }
+.article-body h2 { font-size:1.15em; margin:.9em 0 .4em; }
+.article-body h3 { font-size:1.05em; margin:.8em 0 .3em; }
+.article-body p { margin:.4em 0; }
+.article-body ul, .article-body ol { margin:.3em 0; padding-left:1.5em; }
+.article-body li { margin:.15em 0; }
+.article-body blockquote { border-left:3px solid var(--brand); padding-left:12px; color:var(--muted); margin:.4em 0; }
+.article-body code { background:var(--bg); padding:1px 4px; border-radius:3px; font-size:.9em; }
+.article-body table { border-collapse:collapse; margin:.5em 0; font-size:13px; }
+.article-body td, .article-body th { border:1px solid var(--border); padding:4px 10px; text-align:left; }
+.article-body strong { }
+.article-body img { max-width:100%; }
+.article-body a { color:var(--brand); }
+
+/* ── Right Panel: Suggestions ── */
+.right-panel-title { font-size:14px; font-weight:700; margin-bottom:16px; display:flex; align-items:center; gap:6px; }
+.sug-mini { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:14px 16px; margin-bottom:8px; }
+.sug-mini.l0 { border-left:3px solid var(--l0); }
+.sug-mini.l1 { border-left:3px solid var(--l1); }
+.sug-mini.l2 { border-left:3px solid var(--l2); }
+.sug-mini.l3 { border-left:3px solid var(--l3); }
+.sug-mini .sm-row1 { display:flex; align-items:center; gap:6px; margin-bottom:4px; }
+.sug-mini .sm-id { font-size:10px; color:var(--faint); font-family:monospace; }
+.sug-mini .sm-title { font-size:13px; font-weight:600; }
+.sug-mini .sm-desc { font-size:12px; color:var(--muted); line-height:1.5; margin:6px 0; }
+.sug-mini .sm-actions { display:flex; align-items:center; gap:8px; margin-top:8px; }
+.sug-mini select { font-size:12px; padding:4px 8px; border:1px solid var(--border); border-radius:6px; background:var(--surface); cursor:pointer; }
+.sug-mini select:focus { outline:none; border-color:var(--brand); }
+.level-dot { width:8px; height:8px; border-radius:2px; flex-shrink:0; }
+.level-dot.l0 { background:var(--l0); }
+.level-dot.l1 { background:var(--l1); }
+.level-dot.l2 { background:var(--l2); }
+.level-dot.l3 { background:var(--l3); }
+.status-tag { font-size:11px; padding:2px 8px; border-radius:999px; font-weight:500; white-space:nowrap; }
+.status-tag.adopted { background:var(--green-bg); color:#15803d; }
+.status-tag.evaluating { background:var(--amber-bg); color:#a16207; }
+.status-tag.watching { background:var(--blue-bg); color:#1d4ed8; }
+.status-tag.rejected { background:var(--red-bg); color:#b91c1c; }
+.status-tag.implemented,.status-tag.\37 已实现 { background:#dbeafe; color:#1e40af; }
+.status-tag.pending,.status-tag.\5f 85实施,.status-tag.\89 c4划中 { background:#f1f5f9; color:#64748b; }
+.empty { text-align:center; padding:60px 24px; color:var(--faint); }
+.loading { text-align:center; padding:60px; color:var(--faint); }
+
+/* ── Suggestions Tab ── */
+.sug-tab-wrap { padding:24px; max-width:1000px; }
+.filter-bar { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; align-items:center; }
+.filter-btn { padding:4px 12px; font-size:12px; border:1px solid var(--border); border-radius:999px; background:#fff; color:var(--muted); cursor:pointer; }
+.filter-btn.active { background:var(--brand); color:#fff; border-color:var(--brand); }
+.filter-btn:hover { border-color:var(--brand); }
+.sug-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); margin-bottom:6px; overflow:hidden; }
+.sug-card.l0 { border-left:4px solid var(--l0); }
+.sug-card.l1 { border-left:4px solid var(--l1); }
+.sug-card.l2 { border-left:4px solid var(--l2); }
+.sug-card.l3 { border-left:4px solid var(--l3); }
+.sug-header { padding:12px 16px; display:flex; align-items:flex-start; gap:10px; cursor:pointer; }
+.sug-header .info { flex:1; min-width:0; }
+.sug-header .row1 { display:flex; align-items:center; gap:6px; margin-bottom:2px; }
+.sug-header .row2 { font-size:12px; color:var(--faint); }
+.level-tag { font-size:10px; padding:1px 6px; border-radius:4px; font-weight:700; }
+.level-tag.l0 { background:var(--l0-bg); color:var(--l0); }
+.level-tag.l1 { background:var(--l1-bg); color:var(--l1); }
+.level-tag.l2 { background:var(--l2-bg); color:var(--l2); }
+.level-tag.l3 { background:var(--l3-bg); color:var(--l3); }
+.sug-expand { padding:0 16px 14px 40px; }
+.sug-expand .desc { font-size:13px; color:var(--muted); line-height:1.5; background:var(--bg); border-radius:6px; padding:10px 12px; }
+.sug-expand select { font-size:12px; padding:4px 8px; border:1px solid var(--border); border-radius:6px; margin-top:8px; }
+
+/* ── Stats / Export ── */
+.content-wrap { padding:24px; max-width:1000px; }
+.stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:20px; }
+.stat-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:16px; }
+.stat-card .label { font-size:12px; color:var(--faint); margin-bottom:4px; }
+.stat-card .value { font-size:28px; font-weight:700; }
+.stat-card .sub { font-size:12px; color:var(--muted); margin-top:4px; }
+.export-section { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:20px; margin-bottom:16px; }
+.export-section h3 { font-size:16px; margin-bottom:8px; }
+.export-section p { font-size:13px; color:var(--muted); margin-bottom:12px; }
+.export-btn { padding:8px 20px; border-radius:8px; border:none; font-size:13px; font-weight:500; cursor:pointer; margin-right:8px; }
+.export-btn.json { background:var(--brand); color:#fff; }
+.export-btn.csv { background:#fff; color:var(--brand); border:1px solid var(--brand); }
+pre.export-preview { background:var(--bg); border-radius:6px; padding:16px; font-size:12px; max-height:400px; overflow:auto; }
+.toast { position:fixed; bottom:24px; right:24px; background:#1e293b; color:#fff; padding:10px 20px; border-radius:8px; font-size:13px; z-index:1000; animation:fadeIn .2s; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+</style>
+</head>
+<body>
+
+<aside>
+  <div class="logo"><span class="dot"></span>OOE 改进面板</div>
+  <nav>
+    <button class="active" data-tab="articles">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      采集文章
+    </button>
+    <button data-tab="suggestions">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      改进建议
+    </button>
+    <button data-tab="health">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      系统健康
+    </button>
+    <button data-tab="export">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      导出
+    </button>
+  </nav>
+  <div class="aside-footer">port 8765 · SSOT</div>
+</aside>
+
+<main id="app"></main>
+
+<script>
+const STATUS_MAP = {
+  '✅ 已采纳':'adopted','🔍 评估中':'evaluating','⏳ 观望中':'watching',
+  '❌ 已拒绝':'rejected','🏁 已实现':'implemented',
+  '待实施':'pending','MVP 最小实现':'implemented','规划中':'evaluating',
+};
+const STATUS_LABELS = ['✅ 已采纳','🔍 评估中','⏳ 观望中','❌ 已拒绝','🏁 已实现','待实施','MVP 最小实现','规划中'];
+const LEVELS = ['L0','L1','L2','L3'];
+const LV = {L0:'L0 架构级',L1:'L1 设计级',L2:'L2 增强级',L3:'L3 参考级'};
+
+let S = {
+  tab:'articles', articles:[], suggestions:[], stats:null,
+  articleView:null, levelFilter:null, statusFilter:null, expandedId:null,
+};
+
+const app = document.getElementById('app');
+
+function cls(cn) { return STATUS_MAP[cn]||'pending'; }
+
+async function api(url, opts) {
+  const r = await fetch(url, opts);
+  if (!r.ok) return null;
+  return r.json();
+}
+
+async function init() {
+  const [artRes, sugRes, statsRes] = await Promise.all([
+    api('/api/articles'), api('/api/suggestions'), api('/api/stats')
+  ]);
+  S.articles = artRes ? (artRes.articles||[]) : [];
+  S.suggestions = sugRes ? (sugRes.suggestions||[]) : [];
+  S.stats = statsRes || {};
+  render();
+}
+
+function showToast(msg) {
+  const t = document.createElement('div'); t.className='toast'; t.textContent=msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(),2000);
+}
+
+async function saveStatus(id, newStatus) {
+  await api(`/api/suggestions/${id}`, {
+    method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({status:newStatus})
+  });
+  const s = S.suggestions.find(x=>x.id===id); if (s) s.status = newStatus;
+  if (S.articleView && S.articleView.suggestions) {
+    const as = S.articleView.suggestions.find(x=>x.id===id); if (as) as.status = newStatus;
+    // also update suggestion count in article list
+    const art = S.articles.find(a => a.filename === S.articleView.filename);
+    if (art) art.suggestion_count = S.articleView.suggestions.length;
+  }
+  showToast(`${id} → ${newStatus}`);
+}
+
+function switchTab(name) {
+  S.tab = name; S.articleView = null; S.expandedId = null;
+  document.querySelectorAll('aside nav button').forEach(b =>
+    b.classList.toggle('active', b.dataset.tab===name)
+  );
+  render();
+}
+
+function esc(s) {
+  if (!s) return '';
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function md2html(text) {
+  if (!text) return '';
+  let html = esc(text);
+
+  // 1. Tables — extract before lists to avoid false matches
+  html = html.replace(/(?:^\|.+\|\n?)+/gm, function(block) {
+    const rows = block.trim().split('\n').filter(r => !/^\|[\s\-:]+(\|[\s\-:]*)+\|?$/.test(r));
+    if (!rows.length) return '';
+    return '<table>' + rows.map(r => {
+      const cells = r.split('|').filter((_,i,a) => i>0 && i<a.length-1);
+      return '<tr>' + cells.map(c => `<td>${c.trim()}</td>`).join('') + '</tr>';
+    }).join('') + '</table>';
+  });
+
+  // Bold
+  html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  // Headings
+  html = html.replace(/^#### (.+)$/gm, '<h4>$1</h4>');
+  html = html.replace(/^### (.+)$/gm, '<h3>$1</h3>');
+  html = html.replace(/^## (.+)$/gm, '<h2>$1</h2>');
+  html = html.replace(/^# (.+)$/gm, '<h1>$1</h1>');
+
+  // Numbered lists — group consecutive lines, wrap in <ol>
+  html = html.replace(/(?:^\d+\. .+\n?)+/gm, function(block) {
+    const items = block.trim().split('\n').filter(l => /^\d+\. /.test(l));
+    return '<ol>' + items.map(l => l.replace(/^\d+\. (.+)$/, '<li>$1</li>')).join('') + '</ol>';
+  });
+
+  // Bullet lists — group consecutive lines, wrap in <ul>
+  html = html.replace(/(?:^[-*] .+\n?)+/gm, function(block) {
+    const items = block.trim().split('\n').filter(l => /^[-*] /.test(l));
+    return '<ul>' + items.map(l => l.replace(/^[-*] (.+)$/, '<li>$1</li>')).join('') + '</ul>';
+  });
+
+  // Blockquotes
+  html = html.replace(/^> (.+)$/gm, '<blockquote>$1</blockquote>');
+  // Inline code
+  html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+  // Horizontal rule
+  html = html.replace(/^---$/gm, '<hr>');
+  // Links [text](url)
+  html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>');
+  // Double newline → paragraph break
+  html = html.replace(/\n\n+/g, '</p><p>');
+  html = '<p>'+html+'</p>';
+  return html;
+}
+
+// ── RENDER ──
+function render() {
+  switch(S.tab) {
+    case 'articles':
+      S.articleView ? renderSplitView() : renderArticleList();
+      break;
+    case 'suggestions': renderSuggestions(); break;
+    case 'health': renderHealth(); break;
+    case 'export': renderExport(); break;
+  }
+}
+
+// ── Article List ──
+function renderArticleList() {
+  const analyzed = S.articles.filter(a=>a.suggestion_count>0).length;
+  let html = `<div class="list-wrap">
+    <h2>采集文章</h2>
+    <p class="subtitle">共 ${S.articles.length} 篇原文（${analyzed} 篇已分析、${S.articles.length-analyzed} 篇待分析）</p>`;
+  S.articles.forEach(a => {
+    const n = a.suggestion_count||0;
+    html += `<div class="art-row" onclick="openArticle('${esc(a.filename)}')">
+      <div class="left">
+        <div class="title">${esc(a.title)}</div>
+        <div class="meta">${esc(a.filename)} · ${(a.size/1024).toFixed(1)} KB</div>
+      </div>
+      <span class="sug-badge ${n>0?'has':'none'}">${n>0 ? n+' 条建议' : '待分析'}</span>
+    </div>`;
+  });
+  html += '</div>';
+  app.innerHTML = html;
+}
+
+// ── Split View (article + suggestions) ──
+async function openArticle(filename) {
+  app.innerHTML = '<div style="text-align:center;padding:60px;color:var(--faint)">加载全文...</div>';
+  const data = await api(`/api/articles/${encodeURIComponent(filename)}`);
+  if (!data) { app.innerHTML = '<div class="empty"><h3>加载失败</h3></div>'; return; }
+  S.articleView = data;
+  render();
+}
+
+function renderSplitView() {
+  const a = S.articleView;
+  if (!a) return;
+  const sugs = a.suggestions || [];
+  const body = md2html(a.content||'');
+
+  app.innerHTML = `
+  <div class="split-view">
+    <div class="split-left">
+      <div class="back-row"><button class="back-btn" onclick="S.articleView=null;render();">← 返回文章列表</button></div>
+      <div class="article-title">${esc(a.title)}</div>
+      <div class="article-filename">${esc(a.filename)} · ${(a.size/1024).toFixed(1)} KB</div>
+      <div class="article-body">${body}</div>
+    </div>
+    <div class="split-right">
+      <div class="right-panel-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        提炼建议（${sugs.length} 条）
+      </div>
+      ${sugs.length === 0 ? '<div class="empty"><h3>暂无建议</h3><p style="font-size:13px">该文章尚未分析</p></div>' :
+        sugs.map(s => `
+        <div class="sug-mini ${s.level.toLowerCase()}">
+          <div class="sm-row1">
+            <span class="sm-id">${s.id}</span>
+            <span class="level-dot ${s.level.toLowerCase()}"></span>
+            <span style="font-size:11px;color:var(--${s.level==='L0'?'l0':s.level==='L1'?'l1':s.level==='L2'?'l2':'l3'});font-weight:600">${LV[s.level]||s.level}</span>
+          </div>
+          <div class="sm-title">${esc(s.title)}</div>
+          <div class="sm-desc">${esc(s.description||'')}</div>
+          <div class="sm-actions">
+            <span style="font-size:11px;color:var(--faint)">模块: ${esc(s.module)}</span>
+            <span style="font-size:11px;color:var(--faint)">${s.date}</span>
+            <select onchange="saveStatus('${s.id}',this.value);S.articleView.suggestions.find(x=>x.id==='${s.id}').status=this.value;renderSplitView()" onclick="event.stopPropagation()">
+              ${STATUS_LABELS.map(st=>`<option value="${st}"${s.status===st?' selected':''}>${st}</option>`).join('')}
+            </select>
+          </div>
+        </div>`).join('')
+      }
+    </div>
+  </div>`;
+}
+
+// ── Suggestions Tab ──
+function renderSuggestions() {
+  let sugs = S.suggestions.slice();
+  if (S.levelFilter) sugs = sugs.filter(s=>s.level===S.levelFilter);
+  if (S.statusFilter) sugs = sugs.filter(s=>s.status===S.statusFilter);
+
+  const lc={}; LEVELS.forEach(l=>{lc[l]=S.suggestions.filter(s=>s.level===l).length;});
+  const sc={}; STATUS_LABELS.forEach(st=>{sc[st]=S.suggestions.filter(s=>s.status===st).length;});
+
+  let html = `<div class="sug-tab-wrap">
+    <h2 style="font-size:18px;margin-bottom:4px">改进建议</h2>
+    <p class="subtitle">${S.suggestions.length} 条建议</p>
+    <div class="filter-bar">
+      <span style="font-size:12px;color:var(--faint)">级别:</span>
+      ${LEVELS.map(l=>`<button class="filter-btn${S.levelFilter===l?' active':''}" onclick="S.levelFilter=S.levelFilter===l?null:'${l}';render();">${LV[l]} (${lc[l]||0})</button>`).join('')}
+      <span style="font-size:12px;color:var(--faint);margin-left:8px">状态:</span>
+      ${['✅ 已采纳','🔍 评估中','⏳ 观望中','待实施'].map(st=>`<button class="filter-btn${S.statusFilter===st?' active':''}" onclick="S.statusFilter=S.statusFilter===st?null:'${st}';render();">${st.replace(/^[^\s]+\s/,'')} (${sc[st]||0})</button>`).join('')}
+      ${(S.levelFilter||S.statusFilter)?'<button class="filter-btn" onclick="S.levelFilter=null;S.statusFilter=null;render();">清除</button>':''}
+      <span style="margin-left:auto;font-size:12px;color:var(--faint)">${sugs.length}/${S.suggestions.length} 条</span>
+    </div>`;
+
+  if (!sugs.length) {
+    html += '<div class="empty"><h3>无匹配结果</h3></div>';
+  } else {
+    sugs.forEach(s => {
+      const isOpen = S.expandedId===s.id;
+      html += `<div class="sug-card ${s.level.toLowerCase()}">
+        <div class="sug-header" onclick="toggleExpand('${s.id}')">
+          <div class="info">
+            <div class="row1">
+              <span style="font-size:11px;color:var(--faint);font-family:monospace">${s.id}</span>
+              <span class="level-tag ${s.level.toLowerCase()}">${LV[s.level]||s.level}</span>
+              <span style="font-size:14px;font-weight:600">${esc(s.title)}</span>
+            </div>
+            <div class="row2">模块: ${esc(s.module)} · ${s.date}${s.source?` · 来源: ${esc(s.source.replace('.md',''))}`:''}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+            <span class="status-tag ${cls(s.status)}">${esc(s.status)}</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="transition:transform .2s;${isOpen?'transform:rotate(180deg)':''}"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+        </div>
+        ${isOpen?`<div class="sug-expand" onclick="event.stopPropagation()">
+          <div class="desc">${esc(s.description)}</div>
+          <select onchange="saveStatus('${s.id}',this.value);render();">
+            ${STATUS_LABELS.map(st=>`<option value="${st}"${s.status===st?' selected':''}>${st}</option>`).join('')}
+          </select>
+        </div>`:''}
+      </div>`;
+    });
+  }
+  html += '</div>';
+  app.innerHTML = html;
+}
+
+function toggleExpand(id) {
+  S.expandedId = S.expandedId===id ? null : id;
+  render();
+}
+
+// ── Health Tab ──
+async function renderHealth() {
+  const st = S.stats || {};
+  let html = '<div class="content-wrap"><div class="stats-grid">';
+  html += `<div class="stat-card"><div class="label">改进建议</div><div class="value">${st.total_suggestions||0}</div><div class="sub">条</div></div>`;
+  html += `<div class="stat-card"><div class="label">采集原文</div><div class="value">${S.articles.length}</div><div class="sub">篇</div></div>`;
+  html += `<div class="stat-card"><div class="label">已分析</div><div class="value">${S.articles.filter(a=>a.suggestion_count>0).length}</div><div class="sub">篇有建议</div></div>`;
+  html += `<div class="stat-card"><div class="label">行业信号</div><div class="value">${st.total_signals||0}</div><div class="sub">条</div></div>`;
+  html += '</div>';
+
+  if (st.by_level) {
+    html += '<div class="export-section"><h3>按级别分布</h3>';
+    LEVELS.forEach(l=>{
+      const c=st.by_level[l]||0, pct=st.total_suggestions?Math.round(c/st.total_suggestions*100):0;
+      html += `<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:13px"><span style="width:90px">${LV[l]}</span><div style="flex:1;background:var(--bg);border-radius:4px;height:8px"><div style="width:${pct}%;height:100%;border-radius:4px;background:${l==='L0'?'var(--l0)':l==='L1'?'var(--l1)':l==='L2'?'var(--l2)':'var(--l3)'}"></div></div><span style="width:40px;text-align:right;color:var(--muted)">${c}</span></div>`;
+    });
+    html += '</div>';
+  }
+
+  if (st.collection_history) {
+    html += '<div class="export-section"><h3>采集历史</h3>';
+    st.collection_history.forEach(h=>{
+      html += `<div style="font-size:13px;margin-bottom:4px"><strong>${h.date}</strong>: ${h.articles||0} 篇, ${h.suggestions||0} 条建议, ${h.signals||0} 个信号</div>`;
+    });
+    html += '</div>';
+  }
+
+  if (st.taglines && st.taglines.latest) {
+    html += '<div class="export-section"><h3>最新金句</h3>';
+    st.taglines.latest.forEach(t=>{html+=`<div style="font-size:13px;color:var(--muted);margin-bottom:4px">"${esc(t)}"</div>`;});
+    html += '</div>';
+  }
+  html += '</div>';
+  app.innerHTML = html;
+}
+
+// ── Export Tab ──
+function renderExport() {
+  const jsonStr = JSON.stringify({suggestions:S.suggestions,articles:S.articles,stats:S.stats},null,2);
+  let csv = 'ID,建议,级别,模块,状态,描述,来源,日期\n';
+  S.suggestions.forEach(s=>{
+    csv += `${s.id},"${s.title}","${s.level}","${s.module}","${s.status}","${(s.description||'').replace(/"/g,'""')}","${s.source||''}","${s.date}"\n`;
+  });
+  app.innerHTML = `<div class="content-wrap">
+    <div class="export-section">
+      <h3>JSON 导出</h3><p>全部数据（建议 + 文章 + 统计）</p>
+      <button class="export-btn json" onclick="downloadFile('data.json',${esc(JSON.stringify(jsonStr))})">导出 JSON</button>
+      <details style="margin-top:12px"><summary style="font-size:12px;color:var(--faint);cursor:pointer">预览</summary><pre class="export-preview">${esc(jsonStr.substring(0,2000))}...</pre></details>
+    </div>
+    <div class="export-section">
+      <h3>CSV 导出</h3><p>建议列表 CSV（Excel 兼容）</p>
+      <button class="export-btn csv" onclick="downloadFile('suggestions.csv',${esc(JSON.stringify(csv))})">导出 CSV</button>
+    </div></div>`;
+}
+
+function downloadFile(name, content) {
+  const blob = new Blob([content],{type:'text/plain;charset=utf-8'});
+  const url = URL.createObjectURL(blob); const a = document.createElement('a');
+  a.href=url; a.download=name; a.click(); URL.revokeObjectURL(url); showToast('已下载 '+name);
+}
+
+document.querySelectorAll('aside nav button').forEach(b => {
+  b.addEventListener('click', () => switchTab(b.dataset.tab));
+});
+init();
+</script>
+</body>
+</html>

@@ -49,6 +49,16 @@ def seed(db: Session):
     except Exception as e:
         logger.warning("V10 种子数据导入失败（非致命）: %s", e)
 
+    # V11 补充种子数据（TBox + Graph + Actions）
+    try:
+        from data.seed_v11_data import seed_v11_data
+        seed_v11_data(db)
+        logger.info("V11 补充种子数据导入完成")
+    except ImportError:
+        logger.info("V11 种子数据模块不可用，跳过")
+    except Exception as e:
+        logger.warning("V11 种子数据导入失败（非致命）: %s", e)
+
     db.commit()
     logger.info("种子数据插入完成")
 

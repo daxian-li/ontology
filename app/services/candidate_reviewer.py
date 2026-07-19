@@ -22,12 +22,14 @@ MODEL_KIMI_ONLY = "kimi_only"
 MODEL_DEEPSEEK_ONLY = "deepseek_only"
 
 # ── 定理延伸类型分类 ──
-_AUTO_APPROVE_EXTENSION = {
-    "程序义务",      # T1
-    "税率适用",      # T4
-    "免税/减税",    # T5（单模型时）
-    "时效规则",      # T6
-}
+_AUTO_APPROVE_EXTENSION = [
+    ("程序义务",   "T1"),
+    ("税率适用",   "T4"),
+    ("免税/减税",  "T5"),
+    ("时效规则",   "T6"),
+]
+_AUTO_APPROVE_EXTENSION_SET = {t for t, _ in _AUTO_APPROVE_EXTENSION}
+_AUTO_APPROVE_EXTENSION_MAP = dict(_AUTO_APPROVE_EXTENSION)
 
 _MANUAL_REVIEW_EXTENSION = {
     "计算公式",      # T2 — 必须人工审核
@@ -159,11 +161,12 @@ def review_theorem_candidate(
             "reason": f"稀有延伸类型 {extension_type}，需人工确认",
         }
 
-    # T1/T4/T6: 程序义务/税率适用/时效规则 → 自动通过
-    if extension_type in _AUTO_APPROVE_EXTENSION:
+    # T1/T4/T5/T6: 程序义务/税率适用/免税减税/时效规则 → 自动通过
+    if extension_type in _AUTO_APPROVE_EXTENSION_SET:
+        rule = _AUTO_APPROVE_EXTENSION_MAP.get(extension_type, "T0")
         return {
             "status": "auto_approved",
-            "rule": f"T{'146'[list(_AUTO_APPROVE_EXTENSION).index(extension_type)]}",
+            "rule": rule,
             "reason": f"{extension_type} 类型自动通过",
         }
 
@@ -173,14 +176,6 @@ def review_theorem_candidate(
             "status": "auto_approved",
             "rule": "T3",
             "reason": "条件判断 + 非双模型分歧",
-        }
-
-    # T5: 免税/减税 + 单模型 → 自动通过
-    if extension_type == "免税/减税":
-        return {
-            "status": "auto_approved",
-            "rule": "T5",
-            "reason": "免税/减税类型自动通过",
         }
 
     # 兜底

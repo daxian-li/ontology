@@ -1,6 +1,10 @@
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1'
+function getBaseUrl(): string {
+  if (typeof window === 'undefined') return '/api'
+  const stored = localStorage.getItem('yca_api_url')
+  return stored ? `${stored}/api` : '/api'
+}
 
-const TOKEN_KEY = 'access_token'
+const TOKEN_KEY = 'yca_token'
 
 export function getToken(): string | null {
   if (typeof window === 'undefined') return null
@@ -15,6 +19,10 @@ export function clearToken(): void {
   localStorage.removeItem(TOKEN_KEY)
 }
 
+export function isAuthenticated(): boolean {
+  return !!getToken()
+}
+
 async function request<T>(
   method: string,
   path: string,
@@ -26,7 +34,7 @@ async function request<T>(
   const token = getToken()
   if (token) headers['Authorization'] = `Bearer ${token}`
 
-  const res = await fetch(`${BASE_URL}${path}`, {
+  const res = await fetch(`${getBaseUrl()}${path}`, {
     method,
     headers,
     body: body ? JSON.stringify(body) : undefined,
@@ -34,13 +42,13 @@ async function request<T>(
 
   if (res.status === 401) {
     clearToken()
-    if (typeof window !== 'undefined') window.location.href = '/'
+    if (typeof window !== 'undefined') window.location.href = '/login'
     throw new Error('登录已过期，请重新登录')
   }
 
   const json = await res.json()
   if (!res.ok) throw new Error(json.error?.message || '请求失败')
-  return json.data
+  return json
 }
 
 export const api = {

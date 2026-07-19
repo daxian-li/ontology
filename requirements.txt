@@ -1,15 +1,36 @@
+# OOE 本源本体引擎 — Python 依赖
 # 按字母顺序排列，标注用途
-apscheduler==3.10.*         # 定时任务
-bcrypt==4.0.*               # 密码哈希
+
+# Web 框架
 fastapi==0.115.*            # Web框架
-httpx==0.28.*               # HTTP客户端
-openai==1.68.*              # DeepSeek API兼容SDK
-psycopg2-binary==2.9.*      # PostgreSQL驱动
+uvicorn[standard]==0.34.*   # ASGI服务器
+
+# 数据库
+sqlalchemy==2.0.*           # ORM（同步模式，SQLite）
+chromadb==0.5.*             # 向量数据库（embedded）
+pysqlite3-binary>=0.5.0    # SQLite FTS5 支持
+
+# 数据校验与配置
 pydantic==2.*               # 数据校验
 pydantic-settings==2.*      # 配置管理
+
+# 文档解析
+pdfplumber==0.11.*          # PDF解析
+openpyxl==3.1.*             # Excel读写
+python-docx==1.1.*          # Word解析
+
+# 本体与图
+pyyaml==6.*                 # YAML Schema解析
+networkx==3.*               # 图算法（BFS/遍历）
+
+# LLM API
+httpx==0.28.*               # HTTP客户端
+openai==1.68.*              # Kimi/DeepSeek/Qwen3 API兼容SDK
+
+# 安全
+bcrypt==4.0.*               # 密码哈希
 python-jose==3.*            # JWT
-redis==5.*                  # 缓存/队列
-sqlalchemy[asyncio]==2.0.*  # ORM
-uvicorn[standard]==0.34.*   # ASGI服务器
+
+# 测试
 pytest==8.*                 # 测试框架
 pytest-asyncio==0.24.*      # 异步测试支持

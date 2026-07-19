@@ -15,6 +15,74 @@
 | 4 | 飞书通知 | Basic Loop | 关键事件推送到手机 |
 | 5 | 编码自迭代 | Ralph Loop | Step 4→5→6 闭环 |
 | 6 | 对抗验证 | Ralph + Dynamic | Builder+reviewer 独立审查 |
+| 7 | 行业动态周报 | Basic Loop | 每周一采集本体论/Palantir文章生成周报+建议入库 |
+| 8 | 每日采集分析 | Basic Loop | 每日检查飞书群→抓取→结构化分析→建议入库 |
+
+---
+
+## 配方 7: 行业动态周报（Basic Loop）
+
+**目标**：每周一自动采集本体论/Palantir行业文章，生成结构化周报
+
+**注册命令**：
+```
+/loop 7d "执行本体论行业动态周报任务：
+1. 读取 MemPalace ontology/industry-news 本周归档
+2. 搜索关键词查漏补缺（Palantir Ontology AIP / 企业本体 语义层 / OAG Neuro-Symbolic）
+3. 新文章通过 WebSearch + Playwright 抓取归档到 MemPalace
+4. 按模板生成报告写入 docs/industry-reports/周报_YYYY-MM-DD.md
+5. 归档摘要到 MemPalace ontology/weekly-reports
+6. 推送到飞书通知
+7. 回复300字摘要"
+```
+
+**cron**: `27 9 * * 1`（每周一 9:27）
+
+**两个核心作用**：
+1. **行业趋势分析**：本体论/Palantir/OAG 行业发展状况，确保 OOE 方向不跑偏
+2. **改进建议提取**：行业专家的观点和建议 → 按 L0-L3 分级 → 入库 `docs/improvements/INDEX.md`
+
+**重点关注源头**：知北、数据思考、智能化转型、智域探索者、正正AI杂说、代码萌新充电站
+
+**周报模板**：见 `docs/industry-reports/周报_2026-07-13.md`（首份启动周报告）
+
+**输出增强**（V2.1 新增）：
+- 本周新增改进建议汇总（从 INDEX.md 取本周新增项）
+- 行业趋势与 OOE 方向校准（是否跑偏？）
+- 本周金句汇总（从 `docs/improvements/marketing/taglines.md` 取本周新增）
+- 未入库文章补采集
+- 最终报告写入 `docs/improvements/digests/weekly-YYYY-MM-DD.md`
+
+---
+
+## 配方 8: 每日采集分析（Basic Loop）
+
+**目标**：每日检查飞书「头条采集箱」新消息，抓取文章并生成结构化分析
+
+**注册命令**：
+```
+/loop 1d "执行每日采集分析任务：
+1. lark-cli im +chat-messages-list --chat-id oc_6c9d7d53b4ebceab817c154e27c50304 --as user --limit 10，检查上次采集后是否有新消息
+2. 新链接 → Playwright browser_navigate + browser_evaluate 抓取全文
+3. 全文归档到 docs/collect/{标题}.md
+4. 按模板生成结构化分析 → docs/improvements/articles/{日期}_{标题}.md
+   - 模板：一句话总结 + 关键观点 + 对OOE的借鉴建议(L0-L3分级) + 营销金句 + 原文关键段落
+5. 提取建议 → 分配级别 → 追加 docs/improvements/INDEX.md
+6. 提取金句 → 追加 docs/improvements/marketing/taglines.md
+7. 生成当日摘要 → docs/improvements/digests/daily-YYYY-MM-DD.md
+8. 有新文章时发送飞书通知（写入 .claude/feishu/event_queue.json）"
+```
+
+**cron**: `47 10 * * *`（每日 10:47）
+
+**输出模板**：见 `docs/improvements/articles/2026-07-12_从企业文档到知识图谱.md`（首篇示例）
+
+**分级标准**：见 `docs/improvements/README.md` → L0-L3 分级标准
+
+**注意事项**：
+- 无新消息时静默跳过，不写空文件
+- Playwright 抓取失败（如 PPT 图片文章）→ 记录到当日摘要，不阻塞其他文章
+- 建议级别可后续人工调整，初始分配偏保守（优先 L1/L2，确认影响面后再升 L0）
 
 ---
 

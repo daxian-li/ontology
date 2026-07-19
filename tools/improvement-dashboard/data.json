@@ -1,0 +1,382 @@
+{
+  "meta": {
+    "project": "ontology (OOE + YCA)",
+    "last_updated": "2026-07-18",
+    "total_suggestions": 25,
+    "total_signals": 10,
+    "total_taglines": 26
+  },
+  "signals": [
+    {
+      "id": "SIG-001",
+      "date": "2026-07-15",
+      "signal": "2026=OAG元年，五厂商入场（Palantir/Databricks/AliCloud/Siemens/Neo4j）",
+      "strength": 5,
+      "source": "金融本体论之一 + Palantir 分析",
+      "action": "OOE 产品定位从'本体管理引擎'升级为'OAG 引擎'"
+    },
+    {
+      "id": "SIG-002",
+      "date": "2026-07-15",
+      "signal": "SAP 全面复制 Palantir 本体论路径，验证'先有本体再有 AI'的正确性",
+      "strength": 4,
+      "source": "Palantir 官方文档分析",
+      "action": "强化投资人故事中'SAP 跟随验证'的叙事"
+    },
+    {
+      "id": "SIG-003",
+      "date": "2026-07-15",
+      "signal": "逆参数知识效应：企业知识越隐性，本体模型的边际价值越高——财税行业验证",
+      "strength": 4,
+      "source": "金融本体论之一",
+      "action": "财税垂直领域选型论证"
+    },
+    {
+      "id": "SIG-004",
+      "date": "2026-07-15",
+      "signal": "GB/T 48000.3-2026 本体建模国标发布，提供标准化框架",
+      "strength": 3,
+      "source": "12页PPT讲透本体建模要求",
+      "action": "OOE Schema 对标国标，增加合规卖点"
+    },
+    {
+      "id": "SIG-005",
+      "date": "2026-07-17",
+      "signal": "Databricks Genie Ontology 发布预览版，本体论进入主流数据平台标配",
+      "strength": 5,
+      "source": "Databricks 押注业务本体论",
+      "action": "市场教育加速，垂直领域壁垒建设紧迫"
+    },
+    {
+      "id": "SIG-006",
+      "date": "2026-07-17",
+      "signal": "Forrester 预测 2027 年 60%+ 企业 Agent 部署将包含 KG 组件",
+      "strength": 5,
+      "source": "Forrester 深度研判",
+      "action": "产品故事引用第三方权威预测"
+    },
+    {
+      "id": "SIG-007",
+      "date": "2026-07-17",
+      "signal": "Active Ontology 概念标准化——Atlan 四图架构定义行业最佳实践",
+      "strength": 4,
+      "source": "Active Ontology: 2026 Default",
+      "action": "OOE 架构参考四图模型规划治理图谱"
+    },
+    {
+      "id": "SIG-008",
+      "date": "2026-07-17",
+      "signal": "税友 Agentic 2.0 验证 A2A 多 Agent 协同的生产可行性",
+      "strength": 4,
+      "source": "税友股份发布财税 Agentic 2.0",
+      "action": "A2A 纳入 OOE V1.5 路线图"
+    },
+    {
+      "id": "SIG-009",
+      "date": "2026-07-17",
+      "signal": "AI Agent 决策责任追溯成为合规刚需，Reasoning Ledger 概念兴起",
+      "strength": 4,
+      "source": "当 AI Agent 开始自主决策",
+      "action": "决策卡升级为可审计 Reasoning Ledger"
+    },
+    {
+      "id": "SIG-010",
+      "date": "2026-07-17",
+      "signal": "SMB 财税 SaaS 市场 CAGR 27.8%，智能决策需求(42%)首次超越基础合规(35%)",
+      "strength": 5,
+      "source": "2026 小微企业业财税智能化报告",
+      "action": "YCA 市场定位验证——决策引擎方向正确"
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "SUG-001",
+      "date": "2026-07-15",
+      "level": "L0",
+      "module": "存储+建设",
+      "title": "引入暂存层机制（候选→暂存→生产三层）",
+      "description": "抽取结果必须先进入暂存区(staging)，通过回归和抽样后才发布到生产图层。每批带batch_id + graph_version，发布前抽样验证通过率>95%。",
+      "source": "从企业文档到知识图谱",
+      "status": "✅ 已采纳"
+    },
+    {
+      "id": "SUG-002",
+      "date": "2026-07-15",
+      "level": "L0",
+      "module": "采集+存储",
+      "title": "事实强制绑定证据（evidence_id → source chunk）",
+      "description": "每条事实边必须绑定evidence_id，追溯来源chunk。新增has_evidence边类型+pipeline_evidence表，无证据事实拒绝入库。",
+      "source": "从企业文档到知识图谱",
+      "status": "✅ 已采纳"
+    },
+    {
+      "id": "SUG-003",
+      "date": "2026-07-15",
+      "level": "L0",
+      "module": "建设+推理",
+      "title": "风险分层发布策略（低自动/中校验/高人工/敏感双审）",
+      "description": "按事实风险等级分层发布：低风险术语自动发布+抽样检查；中风险关系机器校验后发布；高风险制度人工审核后发布；敏感关系双人复核。",
+      "source": "从企业文档到知识图谱",
+      "status": "✅ 已采纳"
+    },
+    {
+      "id": "SUG-004",
+      "date": "2026-07-15",
+      "level": "L0",
+      "module": "梳理",
+      "title": "实体消歧加权评分模型（名称0.45+类型0.2+业务域0.2+邻近术语0.15）",
+      "description": "通用公式：名称匹配(0.45) + 实体类型(0.2) + 业务域(0.2) + 邻近术语(0.15)。在此基础上增加财税领域增强因子（law_level + extraction_quality + recency，max 180）。",
+      "source": "从企业文档到知识图谱",
+      "status": "✅ 已采纳"
+    },
+    {
+      "id": "SUG-005",
+      "date": "2026-07-15",
+      "level": "L1",
+      "module": "存储",
+      "title": "增量回滚能力（batch_id + version + hash + rollback_group）",
+      "description": "增量更新要有批次、版本、前后hash和回滚组。发布失败时能精确撤销到上一批次，而非全量恢复。",
+      "source": "从企业文档到知识图谱",
+      "status": "✅ 已采纳"
+    },
+    {
+      "id": "SUG-006",
+      "date": "2026-07-15",
+      "level": "L0",
+      "module": "存储+推理",
+      "title": "V1-V4 一致性校验体系（引用完整性/废止一致性/类型相容矩阵/域一致性）",
+      "description": "V1引用完整性（kg_node_ids必须存在）、V2废止一致性（legal_ref与decay_status交叉校验）、V3类型相容矩阵、V4域一致性（跨域知识对齐）。",
+      "source": "tax-coach-eval V10 kg_validator",
+      "status": "✅ 已采纳"
+    },
+    {
+      "id": "SUG-007",
+      "date": "2026-07-15",
+      "level": "L0",
+      "module": "建设",
+      "title": "四态自动审核规则（A1-A7/T1-T7/E1-E4）",
+      "description": "V10.2候选审核系统：A1-A7公理审核（~72%自动通过、~15%必须人工）、T1-T7定理审核（按extension_type分层）、E1-E4证据审核。",
+      "source": "tax-coach-eval V10.2 review_candidates",
+      "status": "✅ 已采纳"
+    },
+    {
+      "id": "SUG-008",
+      "date": "2026-07-15",
+      "level": "L1",
+      "module": "推理",
+      "title": "规则冲突检测（IF重叠+THEN矛盾/语义冲突）",
+      "description": "L1自动关键词重叠检测（_if_overlaps）+ L2 LLM交叉验证（CONFLICT_SYSTEM prompt），输出冲突类型+置信度+解决建议。",
+      "source": "tax-coach-eval V10 kg_rule_conflict",
+      "status": "✅ 已采纳"
+    },
+    {
+      "id": "SUG-009",
+      "date": "2026-07-15",
+      "level": "L1",
+      "module": "推理",
+      "title": "红线系统编码化（S级+模块级 → Constraint Engine）",
+      "description": "双层红线：S级跨模块红线（如税法条文不可与上位法冲突，纳入YAML Schema约束在promote阶段硬阻断）+ 模块级红线（如'推论不建kg_node'）。",
+      "source": "tax-coach-eval V10/V11 红线系统",
+      "status": "✅ 已采纳"
+    },
+    {
+      "id": "SUG-010",
+      "date": "2026-07-15",
+      "level": "L2",
+      "module": "梳理",
+      "title": "财税领域实体消歧增强因子（law_level + extraction_quality + recency，max 180）",
+      "description": "在通用消歧公式基础上增加3个财税领域增强因子：law_level 0-100（法律层级越高权重越大）、extraction_quality 0-40、recency 0-40。",
+      "source": "tax-coach-eval V10.3 entity_conflict_scorer",
+      "status": "✅ 已采纳"
+    },
+    {
+      "id": "SUG-011",
+      "date": "2026-07-15",
+      "level": "L2",
+      "module": "采集",
+      "title": "管线断点续传+死信队列（参考 V10 六条管线 152,807 条原材料消费）",
+      "description": "V10六条管线消费152,807条原材料，断点续传+死信队列保证不丢数据。OOE建设管线需参考此模式，实现pipeline_state持久化+checkpoint+死信重试。",
+      "source": "tax-coach-eval V10 管线全景图",
+      "status": "🔍 评估中"
+    },
+    {
+      "id": "SUG-012",
+      "date": "2026-07-15",
+      "level": "L1",
+      "module": "存储+推理",
+      "title": "OOE 五维模型补充 Security 维度设计（Palantir Ontology 四要素含 Security，OOE 缺失）",
+      "description": "Palantir Ontology = Data + Logic + Action + Security。OOE 五维（TBox/ABox/Rules/Graph/Actions）缺少 Security 维度。需增加权限模型、行级安全、审计日志。",
+      "source": "Palantir官方文档—产品构成及架构",
+      "status": "🔍 评估中"
+    },
+    {
+      "id": "SUG-013",
+      "date": "2026-07-15",
+      "level": "L1",
+      "module": "推理+MCP",
+      "title": "k-LLM 安全范式 → MCP 接口安全设计（共享安全模型+数据不训练+密钥隔离）",
+      "description": "Palantir AIP的k-LLM范式：共享安全模型 + 第三方不保留提示/完成内容 + 数据不用于训练。OOE MCP接口应参考此模式设计安全边界。",
+      "source": "Palantir官方文档—产品构成及架构",
+      "status": "🔍 评估中"
+    },
+    {
+      "id": "SUG-014",
+      "date": "2026-07-15",
+      "level": "L1",
+      "module": "产品定位+营销",
+      "title": "IMI 金融本体论三要素 → OOE 五维对外降维表述（'对象+关系+规则+行动'）",
+      "description": "IMI提出简洁公式：本体论 = 对象(Who/What) + 链接(How/Why) + 动作(Do)。OOE五维（TBox/ABox/Rules/Graph/Actions）对外应降维为四要素表述，便于市场传播。",
+      "source": "金融本体论之一-什么是金融本体论",
+      "status": "🔍 评估中"
+    },
+    {
+      "id": "SUG-015",
+      "date": "2026-07-15",
+      "level": "L0",
+      "module": "整体方案 §4",
+      "title": "补充「本体论 vs 知识图谱」边界论述到整体方案 §4",
+      "description": "IMI研报给出清晰分界线：知识图谱 = Data + Links（关系表达），本体论 = Data + Logic + Action（知识推理+决策执行）。应补充到整体方案 §4 OOE 五维理论根基章节。",
+      "source": "金融本体论之一-什么是金融本体论",
+      "status": "✅ 已采纳"
+    },
+    {
+      "id": "SUG-016",
+      "date": "2026-07-15",
+      "level": "L0",
+      "module": "整体方案 §4.5+营销",
+      "title": "LLM 与本体的职责边界论述标准化（'大模型懂公式但不懂你的口径'）",
+      "description": "将'大模型知道市净率公式但不知道你们公司计算口径是否含商誉'论述标准化为OOE核心论断，加入整体方案 §4.5 OOE vs LLM 边界论述。",
+      "source": "金融本体论之一-什么是金融本体论",
+      "status": "🔍 评估中"
+    },
+    {
+      "id": "SUG-017",
+      "date": "2026-07-15",
+      "level": "L1",
+      "module": "总体规划+版本演进",
+      "title": "Palantir 三层演进路径 → OOE 版本规划对标（单点→平台化→AI生态）",
+      "description": "Palantir演进：Gotham(政府单点)→Foundry(商业平台化)→AIP(AI赋能)。OOE采用类似路径：V1.0财税单点→V2.0多领域平台→V3.0 AI生态。",
+      "source": "金融本体论之一-什么是金融本体论",
+      "status": "🔍 评估中"
+    },
+    {
+      "id": "SUG-018",
+      "date": "2026-07-15",
+      "level": "L2",
+      "module": "竞品分析",
+      "title": "国内竞品对标 6 家补充到竞品分析（滴普/国投/拓尔思/远光/能科/每日互动）",
+      "description": "6家'中国版Palantir'的详细分析补充到竞品分析文档：滴普(技术架构最像)、国投智能(公安G端)、拓尔思(语义智能)、远光软件(能源+财税)、能科科技(军工制造)、每日互动(数据智能)。",
+      "source": "Palantir的Ontology本体论的思考",
+      "status": "🔍 评估中"
+    },
+    {
+      "id": "SUG-019",
+      "date": "2026-07-15",
+      "level": "L2",
+      "module": "部署",
+      "title": "Apollo 持续交付设计参考（蓝绿部署+自动回滚+气隙环境）",
+      "description": "Palantir Apollo的'一次构建随处部署'设计理念：蓝/绿部署+自动回滚+气隙环境支持+合规感知变更管理。OOE部署流水线后期参考此设计。",
+      "source": "Palantir官方文档—产品构成及架构",
+      "status": "⏳ 观望中"
+    },
+    {
+      "id": "SUG-020",
+      "date": "2026-07-15",
+      "level": "L3",
+      "module": "建设管线",
+      "title": "国内技术流程六步法参考（多源接入→治理→建模→图谱→大模型→闭环）",
+      "description": "国内构建本体能力的技术流程：多源异构数据接入→数据治理与标准化(ODS→DWD→DWS→ADS)→语义建模与本体构建→知识图谱建设→大模型融合→业务闭环。",
+      "source": "Palantir的Ontology本体论的思考",
+      "status": "🔍 评估中"
+    },
+    {
+      "id": "SUG-021",
+      "date": "2026-07-18",
+      "level": "L1",
+      "module": "建设+存储",
+      "title": "本体变更的 Branching + Proposal 审查机制",
+      "description": "Palantir 的 Ontology Proposals 在语义层面实现变更治理——任何对类型系统的变更都经过提案→讨论→审批→合并流程。OOE 可借鉴 Git 分支模型实现本体版本管理。",
+      "source": "Palantir本体论③-技术架构",
+      "status": "🔍 评估中"
+    },
+    {
+      "id": "SUG-022",
+      "date": "2026-07-18",
+      "level": "L1",
+      "module": "前端+推理",
+      "title": "决策推理链可视化（企业→定理→公理→规则→行动）",
+      "description": "Ontology Agent 的三层推理架构启示：将 YCA 的推理路径（enterprise→theorem→axiom→rule→action）在前端可视化为可交互的决策链图。",
+      "source": "Ontology Agent怎么用图谱查询做业务推理",
+      "status": "🔍 评估中"
+    },
+    {
+      "id": "SUG-023",
+      "date": "2026-07-18",
+      "level": "L1",
+      "module": "建设+方法论",
+      "title": "业务语义模型中间层（业务模型→语义模型→本体模型三步转化）",
+      "description": "参考「本体驱动的数据治理」六步法：业务模型讲清楚业务，语义模型让机器理解业务，本体模型让系统执行推理。当前 OOE 直接从文档到本体，缺少语义模型中间层。",
+      "source": "本体驱动的数据治理-如何建立业务语义模型",
+      "status": "🔍 评估中"
+    },
+    {
+      "id": "SUG-024",
+      "date": "2026-07-18",
+      "level": "L2",
+      "module": "推理",
+      "title": "常见场景推理路径模板预定义",
+      "description": "Ontology Agent 的推理路径可复用特性：为 6 个 MVP 场景预定义标准推理路径（如'招待费扣除'=enterprise→theorem限额→axiom43条→rule判断→action调增），加速新用户上线。",
+      "source": "Ontology Agent怎么用图谱查询做业务推理",
+      "status": "🔍 评估中"
+    },
+    {
+      "id": "SUG-025",
+      "date": "2026-07-18",
+      "level": "L1",
+      "module": "产品定位+方法论",
+      "title": "客户四阶段本体落地路线图（设计→注入→集成→应用）",
+      "description": "参考 JellyUu 四阶段模型：本体设计(画地图)→知识注入(填血肉)→语义集成(接大脑)→智能应用(AI干活)。为 YCA 客户制定清晰的四阶段落地路线图。",
+      "source": "本体语义别停在概念：四个段到企业里",
+      "status": "🔍 评估中"
+    }
+  ],
+  "taglines": {
+    "total": 26,
+    "by_category": {
+      "product_positioning": 7,
+      "tech_value": 8,
+      "industry_trends": 6,
+      "customer_communication": 5
+    },
+    "latest": [
+      "没有知识图谱，你的 AI 智能体只能靠'猜'。",
+      "RAG 解决了知识在哪里的问题，但没有解决知识是什么意思的问题。",
+      "从'记帐'到'用账'——这才是财税 AI 的真正革命。",
+      "智能决策需求首次超越基础合规——决策引擎的时代到了。",
+      "企业竞争的新战场不在模型参数，而在于谁先把业务世界建模成本体。"
+    ]
+  },
+  "collection_history": [
+    {
+      "date": "2026-07-15",
+      "articles": 5,
+      "signals": 4,
+      "suggestions": 9,
+      "taglines": 13
+    },
+    {
+      "date": "2026-07-17",
+      "articles": 6,
+      "signals": 6,
+      "suggestions": 6,
+      "taglines": 13
+    },
+    {
+      "date": "2026-07-18",
+      "articles": 4,
+      "signals": 0,
+      "suggestions": 5,
+      "taglines": 0
+    }
+  ]
+}

@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>源策 YCA — 前端视觉原型 V1.0</title>
+<style>
+  /* ===== Design Tokens ===== */
+  :root {
+    --primary: #2563EB;
+    --primary-light: #DBEAFE;
+    --primary-dark: #1D4ED8;
+    --success: #16A34A;
+    --success-light: #DCFCE7;
+    --warning: #F59E0B;
+    --warning-light: #FEF3C7;
+    --danger: #DC2626;
+    --danger-light: #FEE2E2;
+    --slate-50: #F8FAFC;
+    --slate-100: #F1F5F9;
+    --slate-200: #E2E8F0;
+    --slate-300: #CBD5E1;
+    --slate-400: #94A3B8;
+    --slate-500: #64748B;
+    --slate-600: #475569;
+    --slate-700: #334155;
+    --slate-800: #1E293B;
+    --slate-900: #0F172A;
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+    --radius-xl: 12px;
+    --radius-2xl: 16px;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,.05);
+    --shadow-md: 0 4px 8px rgba(0,0,0,.1);
+    --shadow-lg: 0 8px 16px rgba(0,0,0,.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 14px; color: var(--slate-800); background: var(--slate-50);
+    line-height: 1.5;
+  }
+  .mono { font-family: 'JetBrains Mono', 'SF Mono', monospace; font-size: 13px; }
+
+  /* ===== Top Nav Tabs ===== */
+  .tab-nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    background: var(--slate-900); display: flex; align-items: center;
+    padding: 0 16px; height: 44px; gap: 2px;
+  }
+  .tab-nav .brand { color: #fff; font-weight: 700; font-size: 15px; margin-right: 16px; white-space: nowrap; }
+  .tab-nav button {
+    background: transparent; border: none; color: var(--slate-400);
+    padding: 8px 14px; font-size: 13px; cursor: pointer; border-radius: var(--radius-md) var(--radius-md) 0 0;
+    transition: all .15s; white-space: nowrap;
+  }
+  .tab-nav button:hover { color: #fff; background: rgba(255,255,255,.08); }
+  .tab-nav button.active { color: #fff; background: var(--primary); font-weight: 600; }
+
+  /* ===== Screen Container ===== */
+  .screen { display: none; padding-top: 44px; min-height: 100vh; }
+  .screen.active { display: flex; }
+
+  /* ===== Screen 1: Login ===== */
+  .login-screen {
+    align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #1E3A5F 0%, #2563EB 50%, #1D4ED8 100%);
+  }
+  .login-card {
+    background: #fff; border-radius: var(--radius-2xl); padding: 48px 40px;
+    width: 400px; text-align: center; box-shadow: var(--shadow-lg);
+  }
+  .login-card .logo { width: 56px; height: 56px; background: var(--primary); border-radius: var(--radius-xl); margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 24px; font-weight: 700; }
+  .login-card h1 { font-size: 22px; color: var(--slate-900); margin-bottom: 4px; }
+  .login-card .subtitle { color: var(--slate-500); font-size: 14px; margin-bottom: 28px; }
+  .login-card .demo-btn {
+    display: block; width: 100%; padding: 12px; background: var(--primary); color: #fff;
+    border: none; border-radius: var(--radius-lg); font-size: 15px; font-weight: 600; cursor: pointer;
+    transition: all .2s;
+  }
+  .login-card .demo-btn:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+  .login-card .demo-hint { color: var(--slate-400); font-size: 12px; margin-top: 12px; }
+  .login-card .divider { display: flex; align-items: center; margin: 24px 0; color: var(--slate-400); font-size: 12px; }
+  .login-card .divider::before, .login-card .divider::after { content: ''; flex: 1; height: 1px; background: var(--slate-200); }
+  .login-card .divider span { padding: 0 12px; }
+  .login-card input[type="text"] {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--slate-300);
+    border-radius: var(--radius-lg); font-size: 14px; margin-bottom: 12px; outline: none;
+    transition: border .15s;
+  }
+  .login-card input[type="text"]:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+
+  /* ===== Screen 2-6: App Layout ===== */
+  .app-layout { display: flex; width: 100%; }
+
+  /* Sidebar */
+  .sidebar {
+    width: 260px; min-height: calc(100vh - 44px); background: #fff;
+    border-right: 1px solid var(--slate-200); display: flex; flex-direction: column;
+    flex-shrink: 0;
+  }
+  .sidebar-header { padding: 16px; border-bottom: 1px solid var(--slate-200); }
+  .sidebar-header .brand-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .sidebar-header .brand-icon { width: 32px; height: 32px; background: var(--primary); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 16px; }
+  .sidebar-header .brand-name { font-weight: 700; font-size: 16px; color: var(--slate-900); }
+  .new-chat-btn { width: 100%; padding: 8px; background: var(--primary); color: #fff; border: none; border-radius: var(--radius-lg); font-size: 13px; font-weight: 600; cursor: pointer; transition: .15s; }
+  .new-chat-btn:hover { background: var(--primary-dark); }
+  .thread-list { flex: 1; overflow-y: auto; padding: 8px; }
+  .thread-item {
+    padding: 10px 12px; border-radius: var(--radius-lg); cursor: pointer; transition: .15s;
+    margin-bottom: 2px;
+  }
+  .thread-item:hover { background: var(--slate-100); }
+  .thread-item.active { background: var(--primary-light); }
+  .thread-item .t-title { font-weight: 500; font-size: 13px; color: var(--slate-800); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .thread-item .t-meta { font-size: 11px; color: var(--slate-400); margin-top: 2px; }
+  .sidebar-nav { padding: 8px; border-top: 1px solid var(--slate-200); }
+  .sidebar-nav .nav-item {
+    display: flex; align-items: center; gap: 10px; padding: 8px 12px;
+    border-radius: var(--radius-lg); cursor: pointer; font-size: 13px; color: var(--slate-600);
+    transition: .15s; margin-bottom: 2px;
+  }
+  .sidebar-nav .nav-item:hover { background: var(--slate-100); }
+  .sidebar-nav .nav-item.active { background: var(--primary-light); color: var(--primary); font-weight: 600; }
+  .sidebar-nav .nav-icon { width: 20px; text-align: center; font-size: 15px; }
+  .sidebar-footer { padding: 12px 16px; border-top: 1px solid var(--slate-200); display: flex; align-items: center; gap: 10px; }
+  .sidebar-footer .avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--slate-300); display: flex; align-items: center; justify-content: center; font-size: 12px; color: #fff; }
+  .sidebar-footer .user-info { flex: 1; }
+  .sidebar-footer .user-name { font-size: 13px; font-weight: 500; }
+  .sidebar-footer .user-plan { font-size: 11px; color: var(--slate-400); }
+
+  /* Main Content */
+  .main-content { flex: 1; display: flex; flex-direction: column; min-height: calc(100vh - 44px); }
+
+  /* === Screen 2: Dashboard Empty === */
+  .empty-state { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px; }
+  .empty-state .welcome-icon { font-size: 48px; margin-bottom: 16px; }
+  .empty-state h2 { font-size: 20px; color: var(--slate-900); margin-bottom: 6px; }
+  .empty-state p { color: var(--slate-500); margin-bottom: 32px; font-size: 14px; }
+  .question-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 720px; width: 100%; }
+  .question-card {
+    padding: 16px; background: #fff; border: 1px solid var(--slate-200); border-radius: var(--radius-xl);
+    cursor: pointer; transition: all .2s; text-align: left;
+  }
+  .question-card:hover { border-color: var(--primary); box-shadow: var(--shadow-md); transform: translateY(-2px); }
+  .question-card .q-icon { font-size: 20px; margin-bottom: 8px; }
+  .question-card .q-title { font-size: 13px; font-weight: 600; color: var(--slate-800); margin-bottom: 4px; }
+  .question-card .q-desc { font-size: 11px; color: var(--slate-400); }
+  .chat-input-area { width: 100%; max-width: 720px; padding: 16px 40px 24px; }
+  .chat-input-box {
+    display: flex; align-items: center; gap: 8px;
+    background: #fff; border: 1px solid var(--slate-300); border-radius: var(--radius-xl);
+    padding: 8px 12px; box-shadow: var(--shadow-sm);
+  }
+  .chat-input-box:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+  .chat-input-box input { flex: 1; border: none; outline: none; font-size: 14px; padding: 4px 0; }
+  .chat-input-box .attach-btn, .chat-input-box .send-btn {
+    width: 32px; height: 32px; border: none; background: transparent; cursor: pointer;
+    border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center;
+    font-size: 16px; transition: .15s;
+  }
+  .chat-input-box .attach-btn:hover { background: var(--slate-100); }
+  .chat-input-box .send-btn { background: var(--primary); color: #fff; }
+  .chat-input-box .send-btn:hover { background: var(--primary-dark); }
+  .chat-input-box .send-btn:disabled { background: var(--slate-300); cursor: not-allowed; }
+
+  /* === Screen 3: Dashboard Chat === */
+  .chat-area { flex: 1; overflow-y: auto; padding: 24px 40px; }
+  .message { margin-bottom: 24px; display: flex; flex-direction: column; }
+  .message.user { align-items: flex-end; }
+  .message.agent { align-items: flex-start; }
+  .message-bubble {
+    max-width: 680px; padding: 12px 16px; border-radius: var(--radius-xl);
+    font-size: 14px; line-height: 1.6;
+  }
+  .message.user .message-bubble { background: var(--primary); color: #fff; border-bottom-right-radius: var(--radius-sm); }
+  .message.agent .message-bubble { background: #fff; border: 1px solid var(--slate-200); border-bottom-left-radius: var(--radius-sm); }
+  .message-meta { font-size: 11px; color: var(--slate-400); margin-top: 4px; padding: 0 4px; }
+
+  /* Thinking Indicator */
+  .thinking-indicator { display: flex; align-items: center; gap: 8px; padding: 12px 16px; }
+  .thinking-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--slate-300); animation: pulse 1.4s infinite; }
+  .thinking-dot:nth-child(2) { animation-delay: .2s; }
+  .thinking-dot:nth-child(3) { animation-delay: .4s; }
+  @keyframes pulse { 0%,80%,100% { opacity: 1; } 40% { opacity: .3; } }
+
+  /* DecisionCard */
+  .decision-card {
+    background: #fff; border: 1px solid var(--slate-200); border-radius: var(--radius-xl);
+    padding: 20px; width: 100%; max-width: 680px; box-shadow: var(--shadow-sm);
+  }
+  .dc-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .badge { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+  .badge.green { background: var(--success-light); color: var(--success); }
+  .badge.yellow { background: var(--warning-light); color: var(--warning); }
+  .badge.red { background: var(--danger-light); color: var(--danger); }
+  .dc-conclusion { font-size: 15px; font-weight: 600; color: var(--slate-900); }
+  .dc-confidence { font-size: 12px; color: var(--slate-400); margin-left: auto; }
+
+  .dc-section { margin-bottom: 16px; }
+  .dc-section-title { font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--slate-400); letter-spacing: .5px; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+  .dc-section-title .arrow { transition: transform .2s; font-size: 10px; }
+  .dc-section-title.collapsed .arrow { transform: rotate(-90deg); }
+  .dc-section-body { transition: all .2s; }
+
+  /* CalculationTable */
+  .calc-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .calc-table th { background: var(--slate-100); padding: 8px 12px; text-align: left; font-weight: 600; border-bottom: 2px solid var(--slate-200); }
+  .calc-table td { padding: 8px 12px; border-bottom: 1px solid var(--slate-100); }
+  .calc-table .result-row { font-weight: 700; background: var(--primary-light); }
+
+  /* EvidenceChain */
+  .evidence-chain { border-left: 2px solid var(--slate-200); padding-left: 16px; }
+  .evidence-node { padding: 8px 0; position: relative; }
+  .evidence-node::before { content: ''; position: absolute; left: -21px; top: 14px; width: 8px; height: 8px; border-radius: 50%; background: var(--primary); }
+  .evidence-node .en-level { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--slate-400); }
+  .evidence-node .en-text { font-size: 13px; color: var(--slate-700); margin-top: 2px; }
+  .evidence-node .en-source { font-size: 11px; color: var(--slate-400); margin-top: 2px; }
+
+  /* RiskLabel */
+  .risk-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .risk-tag { padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+  .risk-tag.low { background: var(--success-light); color: var(--success); }
+  .risk-tag.medium { background: var(--warning-light); color: var(--warning); }
+  .risk-tag.high { background: var(--danger-light); color: var(--danger); }
+
+  /* UncertaintyBlock */
+  .uncertainty-item { display: flex; align-items: flex-start; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--slate-100); }
+  .uncertainty-item:last-child { border-bottom: none; }
+  .uncertainty-icon { font-size: 16px; margin-top: 1px; }
+  .uncertainty-text { flex: 1; }
+  .uncertainty-text .uq { font-size: 13px; color: var(--slate-700); }
+  .uncertainty-text .uq-impact { font-size: 11px; color: var(--slate-400); margin-top: 2px; }
+  .uncertainty-severity { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; }
+  .uncertainty-severity.low { background: var(--success-light); color: var(--success); }
+  .uncertainty-severity.medium { background: var(--warning-light); color: var(--warning); }
+
+  /* ActionList */
+  .action-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px; background: var(--slate-50); border-radius: var(--radius-lg); margin-bottom: 8px; }
+  .action-type { font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 2px 8px; border-radius: var(--radius-sm); background: var(--primary-light); color: var(--primary); white-space: nowrap; }
+  .action-steps { font-size: 13px; color: var(--slate-700); }
+  .action-deadline { font-size: 11px; color: var(--slate-400); margin-top: 2px; }
+
+  /* Rich Action Card (V1.1.1) */
+  .rich-action-card {
+    background: #fff; border: 1px solid var(--slate-200); border-radius: var(--radius-xl);
+    padding: 16px; margin-bottom: 12px; transition: all .15s;
+  }
+  .rich-action-card:hover { border-color: var(--primary); box-shadow: var(--shadow-sm); }
+  .rac-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .rac-type-badge {
+    padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; white-space: nowrap;
+  }
+  .rac-type-badge.declaration { background: #DBEAFE; color: #1D4ED8; }
+  .rac-type-badge.payment { background: #DCFCE7; color: #15803D; }
+  .rac-type-badge.filing { background: #F3E8FF; color: #7C3AED; }
+  .rac-type-badge.notification { background: #FEF3C7; color: #B45309; }
+  .rac-type-badge.account { background: #FCE7F3; color: #BE185D; }
+  .rac-type-badge.compliance { background: #FEE2E2; color: #B91C1C; }
+  .rac-deadline { font-size: 12px; color: var(--slate-500); display: flex; align-items: center; gap: 4px; }
+  .rac-authority { font-size: 12px; color: var(--slate-400); display: flex; align-items: center; gap: 4px; margin-left: auto; }
+  .rac-body { display: flex; flex-direction: column; gap: 10px; }
+  .rac-section-label { font-size: 11px; font-weight: 700; color: var(--slate-400); text-transform: uppercase; letter-spacing: .3px; margin-bottom: 6px; display: flex; align-items: center; gap: 4px; }
+  .step-list { display: flex; flex-direction: column; gap: 6px; }
+  .step-item { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; }
+  .step-num {
+    width: 20px; height: 20px; border-radius: 50%; background: var(--primary-light);
+    color: var(--primary); font-size: 11px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;
+  }
+  .step-desc { color: var(--slate-700); flex: 1; line-height: 1.5; }
+  .step-badge {
+    padding: 1px 6px; border-radius: 8px; font-size: 10px; font-weight: 600; flex-shrink: 0;
+  }
+  .step-badge.auto { background: #DCFCE7; color: #15803D; }
+  .step-badge.manual { background: #FEF3C7; color: #B45309; }
+  .evidence-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .evidence-chip {
+    padding: 2px 10px; background: var(--slate-100); border-radius: 12px;
+    font-size: 11px; color: var(--slate-600);
+  }
+  .precondition-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .precondition-tag {
+    padding: 2px 10px; border-radius: 12px; font-size: 11px; font-weight: 500;
+    border: 1px solid var(--slate-200); color: var(--slate-600);
+  }
+  .precondition-tag.required { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+  .rac-legal { font-size: 11px; color: var(--slate-400); padding-top: 10px; border-top: 1px solid var(--slate-100); margin-top: 4px; display: flex; align-items: center; gap: 4px; }
+
+  /* ActionBar */
+  .action-bar { display: flex; gap: 8px; padding-top: 12px; border-top: 1px solid var(--slate-100); }
+  .action-btn {
+    padding: 6px 12px; border: 1px solid var(--slate-200); border-radius: var(--radius-lg);
+    background: #fff; cursor: pointer; font-size: 13px; transition: .15s;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .action-btn:hover { background: var(--slate-50); border-color: var(--slate-300); }
+  .action-btn.active { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+
+  /* === Screen 5: Review Workbench === */
+  .review-layout { display: flex; flex: 1; }
+  .review-top-bar { padding: 12px 20px; border-bottom: 1px solid var(--slate-200); background: #fff; display: flex; align-items: center; gap: 16px; }
+  .review-top-bar select { padding: 6px 12px; border: 1px solid var(--slate-300); border-radius: var(--radius-lg); font-size: 13px; }
+  .progress-wrap { flex: 1; display: flex; align-items: center; gap: 10px; max-width: 320px; }
+  .progress-bar { flex: 1; height: 6px; background: var(--slate-200); border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--primary); border-radius: 3px; transition: width .3s; }
+  .progress-text { font-size: 12px; color: var(--slate-500); white-space: nowrap; }
+
+  .review-panels { display: flex; flex: 1; }
+  .review-panel { flex: 1; padding: 20px; overflow-y: auto; }
+  .review-panel.left { border-right: 1px solid var(--slate-200); background: #fff; }
+  .review-panel.right { background: var(--slate-50); }
+  .review-panel h3 { font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--slate-400); letter-spacing: .5px; margin-bottom: 12px; }
+  .source-text { font-size: 14px; line-height: 1.8; color: var(--slate-700); }
+  .source-text .highlight { background: #FEF08A; padding: 2px 0; border-radius: 2px; }
+
+  .extraction-field { margin-bottom: 16px; }
+  .extraction-field label { display: block; font-size: 11px; font-weight: 600; color: var(--slate-400); text-transform: uppercase; margin-bottom: 4px; }
+  .extraction-field .value { font-size: 14px; color: var(--slate-800); padding: 8px 12px; background: #fff; border: 1px solid var(--slate-200); border-radius: var(--radius-md); }
+  .extraction-field .value.conflict { border-color: var(--warning); background: var(--warning-light); }
+
+  .conflict-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .conflict-col { padding: 12px; border-radius: var(--radius-lg); }
+  .conflict-col.model-a { background: #EFF6FF; border: 1px solid #BFDBFE; }
+  .conflict-col.model-b { background: #FEF2F2; border: 1px solid #FECACA; }
+  .conflict-col h4 { font-size: 11px; font-weight: 700; margin-bottom: 6px; }
+  .conflict-col.model-a h4 { color: var(--primary); }
+  .conflict-col.model-b h4 { color: var(--danger); }
+
+  .review-actions { display: flex; gap: 8px; padding: 16px 20px; border-top: 1px solid var(--slate-200); background: #fff; }
+  .review-btn {
+    padding: 8px 16px; border-radius: var(--radius-lg); font-size: 13px; font-weight: 600;
+    cursor: pointer; border: 1px solid var(--slate-200); background: #fff; transition: .15s;
+  }
+  .review-btn:hover { background: var(--slate-50); }
+  .review-btn.approve { background: var(--success); color: #fff; border-color: var(--success); }
+  .review-btn.approve:hover { background: #15803D; }
+  .review-btn.reject { background: var(--danger); color: #fff; border-color: var(--danger); }
+  .review-btn.reject:hover { background: #B91C1C; }
+  .review-btn.edit { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .review-btn.merge-btn { background: var(--warning); color: #fff; border-color: var(--warning); }
+
+  .keyboard-hints { display: flex; gap: 12px; padding: 8px 20px; font-size: 11px; color: var(--slate-400); background: var(--slate-50); border-top: 1px solid var(--slate-200); }
+  .key-hint { display: flex; align-items: center; gap: 4px; }
+  .key-badge { padding: 1px 6px; background: var(--slate-200); border-radius: var(--radius-sm); font-weight: 600; font-size: 10px; color: var(--slate-600); }
+
+  /* Batch Actions */
+  .batch-actions { display: flex; gap: 8px; }
+  .batch-btn { padding: 6px 12px; border-radius: var(--radius-lg); font-size: 12px; border: 1px solid var(--slate-200); background: #fff; cursor: pointer; transition: .15s; }
+
+  /* === Screen 6: Knowledge Graph === */
+  .knowledge-layout { display: flex; flex: 1; }
+  .knowledge-sidebar { width: 320px; border-right: 1px solid var(--slate-200); background: #fff; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+  .profile-card { padding: 16px; border: 1px solid var(--slate-200); border-radius: var(--radius-xl); }
+  .profile-card h3 { font-size: 13px; font-weight: 700; color: var(--slate-900); margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+  .profile-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 13px; border-bottom: 1px solid var(--slate-100); }
+  .profile-row:last-child { border-bottom: none; }
+  .profile-row .label { color: var(--slate-500); }
+  .profile-row .val { color: var(--slate-800); font-weight: 500; }
+  .profile-card .edit-link { font-size: 12px; color: var(--primary); cursor: pointer; text-align: right; display: block; margin-top: 8px; }
+
+  .doc-list h3 { font-size: 13px; font-weight: 700; color: var(--slate-900); margin-bottom: 8px; }
+  .doc-item { display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: var(--radius-md); cursor: pointer; font-size: 13px; margin-bottom: 2px; }
+  .doc-item:hover { background: var(--slate-50); }
+  .doc-icon { font-size: 16px; }
+  .doc-status { width: 8px; height: 8px; border-radius: 50%; margin-left: auto; }
+  .doc-status.done { background: var(--success); }
+  .doc-status.processing { background: var(--warning); }
+
+  .concept-list h3 { font-size: 13px; font-weight: 700; color: var(--slate-900); margin-bottom: 8px; }
+  .concept-table { width: 100%; font-size: 12px; border-collapse: collapse; }
+  .concept-table th { text-align: left; padding: 6px 8px; font-weight: 600; color: var(--slate-400); border-bottom: 1px solid var(--slate-200); font-size: 11px; }
+  .concept-table td { padding: 6px 8px; border-bottom: 1px solid var(--slate-100); }
+  .concept-table .conf-cell { font-weight: 600; }
+
+  .graph-canvas { flex: 1; background: var(--slate-50); position: relative; display: flex; align-items: center; justify-content: center; }
+  .graph-svg { width: 100%; height: 100%; }
+
+  /* Graph Nodes (SVG styling) */
+  .graph-node { cursor: pointer; transition: opacity .2s; }
+  .graph-node:hover { opacity: .8; }
+  .graph-edge { stroke: var(--slate-300); stroke-width: 1.5; fill: none; }
+  .graph-edge-label { font-size: 9px; fill: var(--slate-400); }
+  .graph-detail-panel {
+    position: absolute; right: 16px; top: 16px; width: 260px;
+    background: #fff; border: 1px solid var(--slate-200); border-radius: var(--radius-xl);
+    padding: 16px; box-shadow: var(--shadow-md);
+  }
+  .graph-detail-panel h4 { font-size: 14px; color: var(--slate-900); margin-bottom: 8px; }
+  .graph-detail-panel .det-row { display: flex; justify-content: space-between; font-size: 12px; padding: 4px 0; border-bottom: 1px solid var(--slate-100); }
+  .graph-detail-panel .det-row .dl { color: var(--slate-400); }
+  .graph-detail-panel .det-row .dv { color: var(--slate-700); font-weight: 500; }
+  .graph-detail-panel .det-blocks { margin-top: 8px; }
+  .graph-detail-panel .det-blocks h5 { font-size: 11px; color: var(--slate-400); text-transform: uppercase; margin-bottom: 4px; }
+  .graph-detail-panel .block-tag { display: inline-block; padding: 2px 8px; background: var(--primary-light); color: var(--primary); border-radius: var(--radius-sm); font-size: 11px; margin: 2px; }
+
+  /* === Responsive hint === */
+  .responsive-note { text-align: center; padding: 8px; font-size: 11px; color: var(--slate-400); background: var(--warning-light); }
+</style>
+</head>
+<body>
+
+<!-- ===== Top Tab Navigation ===== -->
+<nav class="tab-nav">
+  <span class="brand">源策 YCA 原型</span>
+  <button class="active" onclick="showScreen('login')">1. 登录页</button>
+  <button onclick="showScreen('empty')">2. Dashboard 空态</button>
+  <button onclick="showScreen('chat')">3. Dashboard 对话中</button>
+  <button onclick="showScreen('decision')">4. DecisionCard 详情</button>
+  <button onclick="showScreen('review')">5. 审核工作台</button>
+  <button onclick="showScreen('knowledge')">6. 知识图谱</button>
+</nav>
+
+<!-- ============================================= -->
+<!-- SCREEN 1: 登录页 -->
+<!-- ============================================= -->
+<div class="screen active login-screen" id="screen-login">
+  <div class="login-card">
+    <div class="logo">策</div>
+    <h1>源策 YCA</h1>
+    <p class="subtitle">本体驱动的企业财税决策Agent</p>
+    <input type="text" placeholder="输入企业名称（演示模式忽略）" value="演示企业 — 某某科技有限公司">
+    <button class="demo-btn" onclick="showScreen('empty')">进入演示模式 →</button>
+    <p class="demo-hint">演示模式：使用示例数据，无需注册</p>
+    <div class="divider"><span>或</span></div>
+    <input type="text" placeholder="API Token（正式接入）" style="margin-bottom:8px;">
+    <button class="demo-btn" style="background:#fff;color:var(--primary);border:1px solid var(--primary);">验证 Token 并登录</button>
+  </div>
+</div>
+
+<!-- ============================================= -->
+<!-- SCREEN 2: Dashboard 空态 -->
+<!-- ============================================= -->
+<div class="screen" id="screen-empty">
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-row">
+          <div class="brand-icon">策</div>
+          <span class="brand-name">源策 YCA</span>
+        </div>
+        <button class="new-chat-btn" onclick="showScreen('chat')">+ 新建对话</button>
+      </div>
+      <div class="thread-list">
+        <div style="text-align:center;padding:24px;color:var(--slate-400);font-size:13px;">暂无对话记录<br>开始你的第一个问题吧</div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-item active"><span class="nav-icon">💬</span> 对话</div>
+        <div class="nav-item" onclick="showScreen('knowledge')"><span class="nav-icon">🧠</span> 企业本体</div>
+        <div class="nav-item" onclick="showScreen('review')"><span class="nav-icon">✅</span> 审核工作台</div>
+        <div class="nav-item"><span class="nav-icon">⚙</span> 设置</div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="avatar">科</div>
+        <div class="user-info">
+          <div class="user-name">某某科技有限公司</div>
+          <div class="user-plan">演示模式</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main-content">
+      <div class="empty-state">
+        <div class="welcome-icon">🏛</div>
+        <h2>你好，我是源策</h2>
+        <p>基于你的企业数据和财税法规本体，我可以帮你分析决策。试试这些问题：</p>
+        <div class="question-grid">
+          <div class="question-card" onclick="showScreen('chat')">
+            <div class="q-icon">📄</div>
+            <div class="q-title">进项税额抵扣判断</div>
+            <div class="q-desc">公司买的办公电脑专票能抵扣吗？</div>
+          </div>
+          <div class="question-card" onclick="showScreen('chat')">
+            <div class="q-icon">💰</div>
+            <div class="q-title">费用扣除合规分析</div>
+            <div class="q-desc">业务招待费超过限额怎么办？</div>
+          </div>
+          <div class="question-card" onclick="showScreen('chat')">
+            <div class="q-icon">👤</div>
+            <div class="q-title">薪酬个税优化</div>
+            <div class="q-desc">年终奖单独计税还是合并计税？</div>
+          </div>
+          <div class="question-card" onclick="showScreen('chat')">
+            <div class="q-icon">🧾</div>
+            <div class="q-title">发票合规检查</div>
+            <div class="q-desc">收到一张发票信息不全，有风险吗？</div>
+          </div>
+          <div class="question-card" onclick="showScreen('chat')">
+            <div class="q-icon">🎁</div>
+            <div class="q-title">税收优惠发现</div>
+            <div class="q-desc">我公司有哪些可以享受的税收优惠？</div>
+          </div>
+          <div class="question-card" onclick="showScreen('chat')">
+            <div class="q-icon">🏦</div>
+            <div class="q-title">留抵退税条件判断</div>
+            <div class="q-desc">我们满足留抵退税的条件吗？</div>
+          </div>
+        </div>
+      </div>
+      <div class="chat-input-area">
+        <div class="chat-input-box">
+          <button class="attach-btn" title="上传文件">📎</button>
+          <input type="text" placeholder="输入你的财税问题...">
+          <button class="send-btn" disabled>↑</button>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ============================================= -->
+<!-- SCREEN 3: Dashboard 对话中 -->
+<!-- ============================================= -->
+<div class="screen" id="screen-chat">
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-row">
+          <div class="brand-icon">策</div>
+          <span class="brand-name">源策 YCA</span>
+        </div>
+        <button class="new-chat-btn">+ 新建对话</button>
+      </div>
+      <div class="thread-list">
+        <div class="thread-item active">
+          <div class="t-title">进项税额抵扣判断 — 办公电脑</div>
+          <div class="t-meta">今天 10:30 · 3 条消息</div>
+        </div>
+        <div class="thread-item">
+          <div class="t-title">费用扣除合规分析</div>
+          <div class="t-meta">昨天 15:22 · 5 条消息</div>
+        </div>
+        <div class="thread-item">
+          <div class="t-title">年终奖个税计算</div>
+          <div class="t-meta">7月13日 · 7 条消息</div>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-item active"><span class="nav-icon">💬</span> 对话</div>
+        <div class="nav-item" onclick="showScreen('knowledge')"><span class="nav-icon">🧠</span> 企业本体</div>
+        <div class="nav-item" onclick="showScreen('review')"><span class="nav-icon">✅</span> 审核工作台</div>
+        <div class="nav-item"><span class="nav-icon">⚙</span> 设置</div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="avatar">科</div>
+        <div class="user-info">
+          <div class="user-name">某某科技有限公司</div>
+          <div class="user-plan">演示模式</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Chat Main -->
+    <main class="main-content">
+      <div class="chat-area">
+        <!-- User Message -->
+        <div class="message user">
+          <div class="message-bubble">
+            公司买了一批办公电脑，开的增值税专用发票，能抵扣进项税吗？<br>
+            <span style="font-size:12px;opacity:.7;">📎 增值税专用发票_202607.pdf</span>
+          </div>
+          <div class="message-meta">10:30</div>
+        </div>
+
+        <!-- Thinking Indicator -->
+        <div class="message agent">
+          <div class="thinking-indicator">
+            <span style="font-size:13px;color:var(--slate-400);">正在分析</span>
+            <div class="thinking-dot"></div>
+            <div class="thinking-dot"></div>
+            <div class="thinking-dot"></div>
+          </div>
+        </div>
+
+        <!-- Agent Response with DecisionCard -->
+        <div class="message agent">
+          <div class="decision-card">
+            <!-- Header -->
+            <div class="dc-header">
+              <span class="badge green">✓ 可以抵扣</span>
+              <span class="dc-conclusion">办公电脑属于生产经营用固定资产，进项税额可以全额抵扣</span>
+              <span class="dc-confidence">置信度 82%</span>
+            </div>
+
+            <!-- Evidence Chain (collapsed) -->
+            <div class="dc-section">
+              <div class="dc-section-title" onclick="toggleSection(this)">
+                <span class="arrow">▼</span> 推理依据链
+              </div>
+              <div class="dc-section-body">
+                <div class="evidence-chain">
+                  <div class="evidence-node">
+                    <div class="en-level">结论</div>
+                    <div class="en-text">办公电脑属于生产经营用固定资产，不在不得抵扣范围内，进项税额可以全额抵扣</div>
+                  </div>
+                  <div class="evidence-node">
+                    <div class="en-level">规则匹配 → THEOREM_A1</div>
+                    <div class="en-text">进项税抵扣三条件：① 购买方为一般纳税人 ✓ ② 取得合法扣税凭证 ✓ ③ 用于应税项目 ✓</div>
+                    <div class="en-source">来自：OOE 推理引擎 · 规则匹配 · score=0.94</div>
+                  </div>
+                  <div class="evidence-node">
+                    <div class="en-level">公理 → AXIOM_A1</div>
+                    <div class="en-text">《增值税法》进项税额抵扣基本规定：纳税人购进货物、劳务、服务、无形资产、不动产支付或者负担的增值税额，为进项税额</div>
+                    <div class="en-source">法律依据：增值税法第X条</div>
+                  </div>
+                  <div class="evidence-node">
+                    <div class="en-level">法规原文</div>
+                    <div class="en-text">"下列进项税额准予从销项税额中抵扣：（一）从销售方取得的增值税专用发票上注明的增值税额..."</div>
+                    <div class="en-source">REG_20260715_001</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Risk Labels -->
+            <div class="dc-section">
+              <div class="dc-section-title">风险评估</div>
+              <div class="risk-tags">
+                <span class="risk-tag low">判断明确，风险低</span>
+                <span class="risk-tag low">专票信息完整</span>
+              </div>
+            </div>
+
+            <!-- Uncertainties -->
+            <div class="dc-section">
+              <div class="dc-section-title">⚠ 不确定项（2）</div>
+              <div class="uncertainty-item">
+                <span class="uncertainty-icon">❓</span>
+                <div class="uncertainty-text">
+                  <div class="uq">专票是否已在发票认证平台认证？</div>
+                  <div class="uq-impact">若未认证，需在开票之日起360天内完成认证后方可抵扣</div>
+                </div>
+                <span class="uncertainty-severity low">低影响</span>
+              </div>
+              <div class="uncertainty-item">
+                <span class="uncertainty-icon">❓</span>
+                <div class="uncertainty-text">
+                  <div class="uq">是否部分用于免税项目或简易计税项目？</div>
+                  <div class="uq-impact">若混用于不得抵扣项目，需按比例转出进项税额</div>
+                </div>
+                <span class="uncertainty-severity medium">中影响</span>
+              </div>
+            </div>
+
+            <!-- Actions (V1.1.1 — 连线 actions 表，富 Action 卡片) -->
+            <div class="dc-section">
+              <div class="dc-section-title">📋 操作计划</div>
+              <div class="rich-action-card">
+                <div class="rac-header">
+                  <span class="rac-type-badge declaration">申报调整</span>
+                  <span class="rac-deadline">⏰ 截止：次年5月31日</span>
+                  <span class="rac-authority">🔒 需会计确认</span>
+                </div>
+                <div class="rac-body">
+                  <div>
+                    <div class="rac-section-label">📝 操作步骤</div>
+                    <div class="step-list">
+                      <div class="step-item">
+                        <span class="step-num">1</span>
+                        <span class="step-desc">填写A105000纳税调整项目明细表第15行（业务招待费支出）</span>
+                        <span class="step-badge manual">人工</span>
+                      </div>
+                      <div class="step-item">
+                        <span class="step-num">2</span>
+                        <span class="step-desc">计算调增金额 = 实际发生额 - 扣除限额，填入调增栏</span>
+                        <span class="step-badge auto">自动</span>
+                      </div>
+                      <div class="step-item">
+                        <span class="step-num">3</span>
+                        <span class="step-desc">重新计算应纳税所得额及应补（退）税额</span>
+                        <span class="step-badge auto">自动</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="rac-section-label">📎 留存材料</div>
+                    <div class="evidence-chips">
+                      <span class="evidence-chip">招待费明细账</span>
+                      <span class="evidence-chip">发票复印件</span>
+                      <span class="evidence-chip">业务招待审批单</span>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="rac-section-label">✅ 前置条件</div>
+                    <div class="precondition-tags">
+                      <span class="precondition-tag required">招待费实际发生</span>
+                      <span class="precondition-tag required">超出扣除限额</span>
+                      <span class="precondition-tag">汇算清缴期内</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="rac-legal">📜 依据：《企业所得税法实施条例》第43条</div>
+              </div>
+              <div class="rich-action-card">
+                <div class="rac-header">
+                  <span class="rac-type-badge notification">通知/提醒</span>
+                  <span class="rac-deadline">⏰ 截止：结论输出后 3 日内</span>
+                  <span class="rac-authority">🤖 自动生成</span>
+                </div>
+                <div class="rac-body">
+                  <div>
+                    <div class="rac-section-label">📝 操作步骤</div>
+                    <div class="step-list">
+                      <div class="step-item">
+                        <span class="step-num">1</span>
+                        <span class="step-desc">生成补缴通知，附计算过程 + 法规依据</span>
+                        <span class="step-badge auto">自动</span>
+                      </div>
+                      <div class="step-item">
+                        <span class="step-num">2</span>
+                        <span class="step-desc">发送给企业财务负责人确认</span>
+                        <span class="step-badge manual">人工</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="rac-section-label">📎 留存材料</div>
+                    <div class="evidence-chips">
+                      <span class="evidence-chip">补缴通知单</span>
+                      <span class="evidence-chip">计算底稿</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="rac-legal">📜 依据：《税收征收管理法》第32条</div>
+              </div>
+            </div>
+
+            <!-- ActionBar -->
+            <div class="action-bar">
+              <button class="action-btn active">👍 认可</button>
+              <button class="action-btn">👎 纠正</button>
+              <button class="action-btn">📋 复制</button>
+            </div>
+          </div>
+          <div class="message-meta">10:31</div>
+        </div>
+      </div>
+
+      <!-- Input -->
+      <div class="chat-input-area">
+        <div class="chat-input-box">
+          <button class="attach-btn" title="上传文件">📎</button>
+          <input type="text" placeholder="继续追问...">
+          <button class="send-btn">↑</button>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ============================================= -->
+<!-- SCREEN 4: DecisionCard 详情 (Report Page) -->
+<!-- ============================================= -->
+<div class="screen" id="screen-decision">
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-row">
+          <div class="brand-icon">策</div>
+          <span class="brand-name">源策 YCA</span>
+        </div>
+        <button class="new-chat-btn">+ 新建对话</button>
+      </div>
+      <div class="thread-list">
+        <div class="thread-item active">
+          <div class="t-title">进项税额抵扣判断 — 办公电脑</div>
+          <div class="t-meta">今天 10:30 · 3 条消息</div>
+        </div>
+        <div class="thread-item">
+          <div class="t-title">费用扣除合规分析</div>
+          <div class="t-meta">昨天 15:22 · 5 条消息</div>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-item active"><span class="nav-icon">💬</span> 对话</div>
+        <div class="nav-item"><span class="nav-icon">🧠</span> 企业本体</div>
+        <div class="nav-item"><span class="nav-icon">✅</span> 审核工作台</div>
+        <div class="nav-item"><span class="nav-icon">⚙</span> 设置</div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="avatar">科</div>
+        <div class="user-info">
+          <div class="user-name">某某科技有限公司</div>
+          <div class="user-plan">演示模式</div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content" style="overflow-y:auto;">
+      <!-- Report Header -->
+      <div style="padding:24px 32px 0;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+          <div>
+            <h2 style="font-size:18px;color:var(--slate-900);">决策报告</h2>
+            <p style="font-size:13px;color:var(--slate-400);margin-top:4px;">生成时间：2026-07-15 10:31 · 场景：进项税额抵扣 · 策略：S2 规则匹配</p>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="action-btn">📄 导出 PDF</button>
+            <button class="action-btn">🔗 分享链接</button>
+          </div>
+        </div>
+
+        <!-- Full DecisionCard -->
+        <div class="decision-card" style="max-width:100%;margin-bottom:24px;">
+          <div class="dc-header">
+            <span class="badge green">✓ 可以抵扣</span>
+            <span class="dc-conclusion">办公电脑属于生产经营用固定资产，进项税额可以全额抵扣</span>
+            <span class="dc-confidence">置信度 82%</span>
+          </div>
+
+          <!-- CalculationTable (for scenarios with numbers) -->
+          <div class="dc-section">
+            <div class="dc-section-title" onclick="toggleSection(this)">
+              <span class="arrow">▼</span> 税额计算
+            </div>
+            <div class="dc-section-body">
+              <table class="calc-table">
+                <thead>
+                  <tr><th>项目</th><th>金额（元）</th><th>税率</th><th>税额（元）</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>办公电脑（不含税）</td><td class="mono">50,000.00</td><td>13%</td><td class="mono">6,500.00</td></tr>
+                  <tr><td>运费</td><td class="mono">500.00</td><td>9%</td><td class="mono">45.00</td></tr>
+                  <tr class="result-row"><td><strong>合计可抵扣进项</strong></td><td class="mono">—</td><td>—</td><td class="mono"><strong>6,545.00</strong></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- EvidenceChain (expanded) -->
+          <div class="dc-section">
+            <div class="dc-section-title" onclick="toggleSection(this)">
+              <span class="arrow">▼</span> 推理依据链（完整）
+            </div>
+            <div class="dc-section-body">
+              <div class="evidence-chain">
+                <div class="evidence-node">
+                  <div class="en-level">结论</div>
+                  <div class="en-text">办公电脑属于生产经营用固定资产，不在不得抵扣范围内，进项税额可以全额抵扣</div>
+                </div>
+                <div class="evidence-node">
+                  <div class="en-level">规则匹配 → THEOREM_A1</div>
+                  <div class="en-text">进项税抵扣三条件全部满足：① 购买方为一般纳税人 ② 取得合法扣税凭证（增值税专用发票） ③ 购买的电脑用于应税项目（生产经营）</div>
+                  <div class="en-source">来自：OOE 推理引擎 · 规则匹配 · score=0.94</div>
+                </div>
+                <div class="evidence-node">
+                  <div class="en-level">定理 → THEOREM_A1</div>
+                  <div class="en-text">进项税额抵扣三条件判断定理：同时满足纳税人身份+扣税凭证+用途三个条件，则进项税额准予抵扣</div>
+                  <div class="en-source">source: AXIOM_A1 + AXIOM_A2（禁止抵扣范围反向排除）</div>
+                </div>
+                <div class="evidence-node">
+                  <div class="en-level">公理 → AXIOM_A1</div>
+                  <div class="en-text">《增值税法》进项税额抵扣基本规定</div>
+                  <div class="en-source">法律依据：增值税法第X条</div>
+                </div>
+                <div class="evidence-node">
+                  <div class="en-level">公理 → AXIOM_A2</div>
+                  <div class="en-text">不得抵扣进项税额的情形：用于简易计税方法计税项目、免征增值税项目、集体福利或者个人消费</div>
+                  <div class="en-source">法律依据：增值税法第Y条</div>
+                </div>
+                <div class="evidence-node">
+                  <div class="en-level">法规原文</div>
+                  <div class="en-text">"下列进项税额准予从销项税额中抵扣：（一）从销售方取得的增值税专用发票上注明的增值税额..."</div>
+                  <div class="en-source">REG_20260715_001</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Uncertainty Timeline -->
+          <div class="dc-section">
+            <div class="dc-section-title">⚠ 不确定项（2项）</div>
+            <div class="uncertainty-item">
+              <span class="uncertainty-icon">❓</span>
+              <div class="uncertainty-text">
+                <div class="uq">专票是否已在发票认证平台认证？</div>
+                <div class="uq-impact">若未认证，需在开票之日起360天内完成认证后方可抵扣</div>
+              </div>
+              <span class="uncertainty-severity low">低影响</span>
+            </div>
+            <div class="uncertainty-item">
+              <span class="uncertainty-icon">❓</span>
+              <div class="uncertainty-text">
+                <div class="uq">是否部分用于免税项目或简易计税项目？</div>
+                <div class="uq-impact">若混用于不得抵扣项目，需按比例转出进项税额</div>
+              </div>
+              <span class="uncertainty-severity medium">中影响</span>
+            </div>
+          </div>
+
+          <!-- Action Plan (V1.1.1 — 连线 actions 表，富 Action 卡片) -->
+          <div class="dc-section">
+            <div class="dc-section-title">📋 操作计划</div>
+
+            <!-- 申报调整 -->
+            <div class="rich-action-card">
+              <div class="rac-header">
+                <span class="rac-type-badge declaration">申报调整</span>
+                <span class="rac-deadline">⏰ 截止：次年5月31日</span>
+                <span class="rac-authority">🔒 需会计确认</span>
+              </div>
+              <div class="rac-body">
+                <div>
+                  <div class="rac-section-label">📝 操作步骤</div>
+                  <div class="step-list">
+                    <div class="step-item">
+                      <span class="step-num">1</span>
+                      <span class="step-desc">填写A105000纳税调整项目明细表第15行（业务招待费支出）</span>
+                      <span class="step-badge manual">人工</span>
+                    </div>
+                    <div class="step-item">
+                      <span class="step-num">2</span>
+                      <span class="step-desc">计算调增金额 = 实际发生额 - 扣除限额，填入调增栏</span>
+                      <span class="step-badge auto">自动</span>
+                    </div>
+                    <div class="step-item">
+                      <span class="step-num">3</span>
+                      <span class="step-desc">重新计算应纳税所得额及应补（退）税额</span>
+                      <span class="step-badge auto">自动</span>
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <div class="rac-section-label">📎 留存材料</div>
+                  <div class="evidence-chips">
+                    <span class="evidence-chip">招待费明细账</span>
+                    <span class="evidence-chip">发票复印件</span>
+                    <span class="evidence-chip">业务招待审批单</span>
+                  </div>
+                </div>
+                <div>
+                  <div class="rac-section-label">✅ 前置条件</div>
+                  <div class="precondition-tags">
+                    <span class="precondition-tag required">招待费实际发生</span>
+                    <span class="precondition-tag required">超出扣除限额</span>
+                    <span class="precondition-tag">汇算清缴期内</span>
+                  </div>
+                </div>
+              </div>
+              <div class="rac-legal">📜 依据：《企业所得税法实施条例》第43条</div>
+            </div>
+
+            <!-- 备案/留档 -->
+            <div class="rich-action-card">
+              <div class="rac-header">
+                <span class="rac-type-badge filing">备案/留档</span>
+                <span class="rac-deadline">⏰ 截止：汇算清缴截止前</span>
+                <span class="rac-authority">👤 经办人</span>
+              </div>
+              <div class="rac-body">
+                <div>
+                  <div class="rac-section-label">📝 操作步骤</div>
+                  <div class="step-list">
+                    <div class="step-item">
+                      <span class="step-num">1</span>
+                      <span class="step-desc">整理招待费明细账（含日期、金额、用途、接待对象）</span>
+                      <span class="step-badge manual">人工</span>
+                    </div>
+                    <div class="step-item">
+                      <span class="step-num">2</span>
+                      <span class="step-desc">复印发票并附业务招待审批单</span>
+                      <span class="step-badge manual">人工</span>
+                    </div>
+                    <div class="step-item">
+                      <span class="step-num">3</span>
+                      <span class="step-desc">归档留存备查（保存期限：5年）</span>
+                      <span class="step-badge manual">人工</span>
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <div class="rac-section-label">📎 留存材料</div>
+                  <div class="evidence-chips">
+                    <span class="evidence-chip">招待费明细账</span>
+                    <span class="evidence-chip">发票复印件</span>
+                    <span class="evidence-chip">业务招待审批单</span>
+                    <span class="evidence-chip">A105000表复印件</span>
+                  </div>
+                </div>
+              </div>
+              <div class="rac-legal">📜 依据：《税收征收管理法》第24条 · 账簿凭证保存期限</div>
+            </div>
+
+            <!-- 通知/提醒 -->
+            <div class="rich-action-card">
+              <div class="rac-header">
+                <span class="rac-type-badge notification">通知/提醒</span>
+                <span class="rac-deadline">⏰ 截止：结论输出后 3 日内</span>
+                <span class="rac-authority">🤖 自动生成</span>
+              </div>
+              <div class="rac-body">
+                <div>
+                  <div class="rac-section-label">📝 操作步骤</div>
+                  <div class="step-list">
+                    <div class="step-item">
+                      <span class="step-num">1</span>
+                      <span class="step-desc">生成补缴通知，附计算过程 + 法规依据</span>
+                      <span class="step-badge auto">自动</span>
+                    </div>
+                    <div class="step-item">
+                      <span class="step-num">2</span>
+                      <span class="step-desc">发送给企业财务负责人确认</span>
+                      <span class="step-badge manual">人工</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="rac-legal">📜 依据：《税收征收管理法》第32条</div>
+            </div>
+          </div>
+
+          <!-- ActionBar -->
+          <div class="action-bar">
+            <button class="action-btn active">👍 认可</button>
+            <button class="action-btn">👎 纠正</button>
+            <button class="action-btn">📋 复制</button>
+            <button class="action-btn">📤 导出</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ============================================= -->
+<!-- SCREEN 5: 审核工作台 -->
+<!-- ============================================= -->
+<div class="screen" id="screen-review">
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-row">
+          <div class="brand-icon">策</div>
+          <span class="brand-name">源策 YCA</span>
+        </div>
+        <button class="new-chat-btn">+ 新建对话</button>
+      </div>
+      <div class="thread-list">
+        <div class="thread-item"><div class="t-title">进项税额抵扣判断</div><div class="t-meta">今天 10:30</div></div>
+        <div class="thread-item"><div class="t-title">费用扣除合规分析</div><div class="t-meta">昨天 15:22</div></div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-item"><span class="nav-icon">💬</span> 对话</div>
+        <div class="nav-item" onclick="showScreen('knowledge')"><span class="nav-icon">🧠</span> 企业本体</div>
+        <div class="nav-item active"><span class="nav-icon">✅</span> 审核工作台</div>
+        <div class="nav-item"><span class="nav-icon">⚙</span> 设置</div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="avatar">科</div>
+        <div class="user-info"><div class="user-name">某某科技有限公司</div><div class="user-plan">演示模式</div></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <!-- Top Bar -->
+      <div class="review-top-bar">
+        <select>
+          <option>批次 #20260715-001（7月15日提取）</option>
+          <option>批次 #20260714-001（7月14日提取）</option>
+          <option>批次 #20260713-001（7月13日提取）</option>
+        </select>
+        <div class="progress-wrap">
+          <div class="progress-bar"><div class="progress-fill" style="width:60%"></div></div>
+          <span class="progress-text">27 / 45 已审核</span>
+        </div>
+        <div class="batch-actions">
+          <button class="batch-btn" title="同类型全部确认">✓ 同类型确认</button>
+          <button class="batch-btn" title="同错误全部修正">🔧 批量修正</button>
+          <button class="batch-btn" title="导出待办 JSON">📥 导出待办</button>
+        </div>
+      </div>
+
+      <!-- Panels -->
+      <div class="review-panels">
+        <!-- Left: Source -->
+        <div class="review-panel left">
+          <h3>📄 原文</h3>
+          <div class="source-text">
+            <p>根据财税〔2018〕32号文件规定，<span class="highlight">增值税一般纳税人</span>发生增值税应税销售行为或者进口货物，原适用<span class="highlight">17%</span>和<span class="highlight">11%</span>税率的，税率分别调整为<span class="highlight">16%</span>、<span class="highlight">10%</span>。</p>
+            <p style="margin-top:12px;">纳税人购进农产品，原适用11%扣除率的，扣除率调整为<span class="highlight">10%</span>。纳税人购进用于生产销售或委托加工16%税率货物的农产品，按照<span class="highlight">12%</span>的扣除率计算进项税额。</p>
+            <p style="margin-top:12px;">本通知自<span class="highlight">2018年5月1日</span>起执行。此前有关规定与本通知规定的增值税税率、扣除率、出口退税率不一致的，以本通知为准。</p>
+          </div>
+        </div>
+
+        <!-- Right: Extraction -->
+        <div class="review-panel right">
+          <h3>🤖 提取结果（Kimi · 置信度 89%）</h3>
+          <div class="extraction-field">
+            <label>实体名称</label>
+            <div class="value">增值税一般纳税人税率调整</div>
+          </div>
+          <div class="extraction-field">
+            <label>实体类型</label>
+            <div class="value">Regulation</div>
+          </div>
+          <div class="extraction-field">
+            <label>所属领域</label>
+            <div class="value">增值税</div>
+          </div>
+          <div class="extraction-field">
+            <label>定义/摘要</label>
+            <div class="value">财税〔2018〕32号文件规定，自2018年5月1日起，增值税一般纳税人原适用17%和11%税率的，分别调整为16%、10%</div>
+          </div>
+          <div class="extraction-field">
+            <label>法规文号</label>
+            <div class="value">财税〔2018〕32号</div>
+          </div>
+          <div class="extraction-field">
+            <label>生效日期</label>
+            <div class="value">2018-05-01</div>
+          </div>
+
+          <!-- Conflict Panel (when arbitration pending) -->
+          <div style="margin-top:20px;padding:12px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:var(--radius-lg);">
+            <h4 style="font-size:12px;color:var(--warning);margin-bottom:8px;">⚠ 双模型仲裁：实体名称不一致</h4>
+            <div class="conflict-compare">
+              <div class="conflict-col model-a">
+                <h4>Kimi (89%)</h4>
+                <p style="font-size:13px;">"增值税一般纳税人税率调整"</p>
+              </div>
+              <div class="conflict-col model-b">
+                <h4>DeepSeek (92%)</h4>
+                <p style="font-size:13px;">"增值税税率下调政策（2018）"</p>
+              </div>
+            </div>
+            <p style="font-size:11px;color:var(--slate-400);margin-top:8px;">建议采用 DeepSeek 结果（置信度更高）或由审核人选择</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="review-actions">
+        <button class="review-btn approve">✓ 确认 (Y)</button>
+        <button class="review-btn edit">✎ 修改 (E)</button>
+        <button class="review-btn reject">✗ 拒绝 (N)</button>
+        <button class="review-btn merge-btn">↩ 合并 (M)</button>
+        <button class="review-btn" style="color:var(--slate-400);">⏭ 跳过 (Space)</button>
+        <span style="flex:1;"></span>
+        <span style="font-size:12px;color:var(--slate-400);align-self:center;">候选 28/45</span>
+      </div>
+
+      <!-- Keyboard Hints -->
+      <div class="keyboard-hints">
+        <div class="key-hint"><span class="key-badge">Y</span> 确认</div>
+        <div class="key-hint"><span class="key-badge">N</span> 拒绝</div>
+        <div class="key-hint"><span class="key-badge">E</span> 修改</div>
+        <div class="key-hint"><span class="key-badge">M</span> 合并</div>
+        <div class="key-hint"><span class="key-badge">Space</span> 跳过</div>
+        <div class="key-hint"><span class="key-badge">Enter</span> 下一个</div>
+        <span style="flex:1;"></span>
+        <span>共 3 个待仲裁冲突</span>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ============================================= -->
+<!-- SCREEN 6: 知识图谱页 -->
+<!-- ============================================= -->
+<div class="screen" id="screen-knowledge">
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-row">
+          <div class="brand-icon">策</div>
+          <span class="brand-name">源策 YCA</span>
+        </div>
+        <button class="new-chat-btn">+ 新建对话</button>
+      </div>
+      <div class="thread-list">
+        <div class="thread-item"><div class="t-title">进项税额抵扣判断</div><div class="t-meta">今天 10:30</div></div>
+        <div class="thread-item"><div class="t-title">费用扣除合规分析</div><div class="t-meta">昨天 15:22</div></div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-item"><span class="nav-icon">💬</span> 对话</div>
+        <div class="nav-item active"><span class="nav-icon">🧠</span> 企业本体</div>
+        <div class="nav-item" onclick="showScreen('review')"><span class="nav-icon">✅</span> 审核工作台</div>
+        <div class="nav-item"><span class="nav-icon">⚙</span> 设置</div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="avatar">科</div>
+        <div class="user-info"><div class="user-name">某某科技有限公司</div><div class="user-plan">演示模式</div></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div class="knowledge-layout">
+        <!-- Sidebar Profile -->
+        <div class="knowledge-sidebar">
+          <div class="profile-card">
+            <h3>🏢 企业画像 <span style="font-size:11px;color:var(--slate-400);font-weight:400;">可编辑</span></h3>
+            <div class="profile-row"><span class="label">纳税人身份</span><span class="val">一般纳税人</span></div>
+            <div class="profile-row"><span class="label">行业</span><span class="val">制造业 — 电子设备</span></div>
+            <div class="profile-row"><span class="label">规模</span><span class="val">年营收 5000万-1亿</span></div>
+            <div class="profile-row"><span class="label">地区</span><span class="val">浙江省杭州市</span></div>
+            <div class="profile-row"><span class="label">登记类型</span><span class="val">有限责任公司</span></div>
+            <span class="edit-link">✎ 编辑企业信息 →</span>
+          </div>
+
+          <div class="doc-list">
+            <h3>📁 已上传文档（5）</h3>
+            <div class="doc-item"><span class="doc-icon">📄</span> 增值税专用发票_202607.pdf <span class="doc-status done"></span></div>
+            <div class="doc-item"><span class="doc-icon">📄</span> 营业执照_某某科技.pdf <span class="doc-status done"></span></div>
+            <div class="doc-item"><span class="doc-icon">📄</span> 2025年度财务报表.xlsx <span class="doc-status done"></span></div>
+            <div class="doc-item"><span class="doc-icon">📄</span> 采购合同_办公设备.pdf <span class="doc-status done"></span></div>
+            <div class="doc-item"><span class="doc-icon">📄</span> 工资表_202607.xlsx <span class="doc-status processing"></span></div>
+          </div>
+
+          <div class="concept-list">
+            <h3>🏷 已提取概念（33 个本体节点）</h3>
+            <table class="concept-table">
+              <thead><tr><th>名称</th><th>类型</th><th>域</th><th>置信度</th></tr></thead>
+              <tbody>
+                <tr><td>进项税额抵扣</td><td>Theorem</td><td>增值税</td><td class="conf-cell" style="color:var(--success);">95%</td></tr>
+                <tr><td>一般纳税人</td><td>Axiom</td><td>基础</td><td class="conf-cell" style="color:var(--success);">98%</td></tr>
+                <tr><td>增值税专用发票</td><td>Axiom</td><td>凭证</td><td class="conf-cell" style="color:var(--success);">97%</td></tr>
+                <tr><td>业务招待费扣除</td><td>Theorem</td><td>企业所得税</td><td class="conf-cell" style="color:var(--warning);">78%</td></tr>
+                <tr><td>高新技术企业</td><td>Axiom</td><td>优惠</td><td class="conf-cell" style="color:var(--danger);">55%</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Graph Canvas -->
+        <div class="graph-canvas">
+          <svg class="graph-svg" viewBox="0 0 700 500" xmlns="http://www.w3.org/2000/svg">
+            <!-- Edges -->
+            <line x1="140" y1="120" x2="300" y2="200" class="graph-edge" />
+            <text x="190" y="155" class="graph-edge-label">derives_from</text>
+            <line x1="140" y1="280" x2="300" y2="200" class="graph-edge" />
+            <text x="185" y="255" class="graph-edge-label">derives_from</text>
+            <line x1="450" y1="100" x2="300" y2="200" class="graph-edge" />
+            <text x="355" y="140" class="graph-edge-label">constrains</text>
+            <line x1="450" y1="300" x2="300" y2="200" class="graph-edge" />
+            <text x="350" y="270" class="graph-edge-label">applies_to</text>
+            <line x1="140" y1="380" x2="450" y2="380" class="graph-edge" marker-end="url(#arrow)" />
+            <text x="270" y="370" class="graph-edge-label">contradicts</text>
+            <line x1="580" y1="180" x2="450" y2="200" class="graph-edge" />
+            <text x="500" y="180" class="graph-edge-label">depends_on</text>
+
+            <!-- Nodes -->
+            <g class="graph-node" transform="translate(300,200)">
+              <rect x="-65" y="-25" width="130" height="50" rx="12" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+              <text x="0" y="-4" text-anchor="middle" fill="#1E40AF" font-size="12" font-weight="600">进项税额抵扣</text>
+              <text x="0" y="12" text-anchor="middle" fill="#3B82F6" font-size="10">Theorem</text>
+            </g>
+            <g class="graph-node" transform="translate(140,90)">
+              <rect x="-55" y="-22" width="110" height="44" rx="10" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/>
+              <text x="0" y="-3" text-anchor="middle" fill="#166534" font-size="12" font-weight="600">《增值税法》</text>
+              <text x="0" y="12" text-anchor="middle" fill="#22C55E" font-size="10">Axiom</text>
+            </g>
+            <g class="graph-node" transform="translate(140,310)">
+              <rect x="-55" y="-22" width="110" height="44" rx="10" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/>
+              <text x="0" y="-3" text-anchor="middle" fill="#166534" font-size="12" font-weight="600">不得抵扣范围</text>
+              <text x="0" y="12" text-anchor="middle" fill="#22C55E" font-size="10">Axiom</text>
+            </g>
+            <g class="graph-node" transform="translate(450,80)">
+              <rect x="-60" y="-22" width="120" height="44" rx="10" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+              <text x="0" y="-3" text-anchor="middle" fill="#92400E" font-size="12" font-weight="600">纳税人身份判断</text>
+              <text x="0" y="12" text-anchor="middle" fill="#F59E0B" font-size="10">Rule</text>
+            </g>
+            <g class="graph-node" transform="translate(450,320)">
+              <rect x="-60" y="-22" width="120" height="44" rx="10" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+              <text x="0" y="-3" text-anchor="middle" fill="#92400E" font-size="12" font-weight="600">用途检查规则</text>
+              <text x="0" y="12" text-anchor="middle" fill="#F59E0B" font-size="10">Rule</text>
+            </g>
+            <g class="graph-node" transform="translate(140,410)">
+              <rect x="-55" y="-22" width="110" height="44" rx="10" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/>
+              <text x="0" y="-3" text-anchor="middle" fill="#166534" font-size="12" font-weight="600">简易计税项目</text>
+              <text x="0" y="12" text-anchor="middle" fill="#22C55E" font-size="10">Axiom</text>
+            </g>
+            <g class="graph-node" transform="translate(450,410)">
+              <rect x="-60" y="-22" width="120" height="44" rx="10" fill="#EFF6FF" stroke="#6366F1" stroke-width="2"/>
+              <text x="0" y="-3" text-anchor="middle" fill="#3730A3" font-size="12" font-weight="600">办公电脑采购</text>
+              <text x="0" y="12" text-anchor="middle" fill="#818CF8" font-size="10">EnterpriseFact</text>
+            </g>
+            <g class="graph-node" transform="translate(610,180)">
+              <rect x="-55" y="-22" width="110" height="44" rx="10" fill="#F3E8FF" stroke="#A855F7" stroke-width="2"/>
+              <text x="0" y="-3" text-anchor="middle" fill="#6B21A8" font-size="12" font-weight="600">计税方法规则</text>
+              <text x="0" y="12" text-anchor="middle" fill="#C084FC" font-size="10">Rule</text>
+            </g>
+
+            <!-- Arrow marker -->
+            <defs>
+              <marker id="arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0 0, 8 3, 0 6" fill="#DC2626" />
+              </marker>
+            </defs>
+          </svg>
+
+          <!-- Detail Panel -->
+          <div class="graph-detail-panel">
+            <h4>📋 进项税额抵扣</h4>
+            <div class="det-row"><span class="dl">类型</span><span class="dv">Theorem</span></div>
+            <div class="det-row"><span class="dl">领域</span><span class="dv">增值税</span></div>
+            <div class="det-row"><span class="dl">置信度</span><span class="dv" style="color:var(--success);">95%</span></div>
+            <div class="det-row"><span class="dl">来源</span><span class="dv">AXIOM_A1 + A2</span></div>
+            <div class="det-blocks">
+              <h5>关联知识块</h5>
+              <span class="block-tag">抵扣三条件</span>
+              <span class="block-tag">专票认证流程</span>
+              <span class="block-tag">不得抵扣清单</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const screen = document.getElementById('screen-' + id);
+    if (screen) screen.classList.add('active');
+    document.querySelectorAll('.tab-nav button').forEach((b, i) => {
+      b.classList.toggle('active', b.textContent.trim().startsWith(getTabNumber(id)));
+    });
+  }
+  function getTabNumber(id) {
+    const map = { login: '1', empty: '2', chat: '3', decision: '4', review: '5', knowledge: '6' };
+    return map[id] || '';
+  }
+  function toggleSection(titleEl) {
+    titleEl.classList.toggle('collapsed');
+    const body = titleEl.nextElementSibling;
+    if (body) body.style.display = body.style.display === 'none' ? '' : 'none';
+  }
+</script>
+</body>
+</html>

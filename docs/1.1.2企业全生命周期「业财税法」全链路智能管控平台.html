@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>企业全生命周期「业财税法」全链路智能管控平台</title>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        /* 样式保持不变，与上一版本相同 */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #050b1a; color: #eef2ff; overflow-x: hidden; line-height: 1.5; }
+        .tech-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -2; background: radial-gradient(circle at 20% 30%, #0a1128, #020617); }
+        .tech-bg::before { content: ""; position: absolute; width: 100%; height: 100%; background-image: linear-gradient(rgba(0,255,255,0.1) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,255,0.1) 1px,transparent 1px); background-size: 50px 50px; pointer-events: none; animation: gridMove 20s linear infinite; }
+        @keyframes gridMove { 0% { transform: translate(0,0); } 100% { transform: translate(50px,50px); } }
+        .tech-bg::after { content: ""; position: absolute; width: 100%; height: 100%; background: radial-gradient(ellipse at 70% 40%, rgba(0,180,255,0.08) 0%, transparent 70%); pointer-events: none; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 2rem 1.5rem 3rem; position: relative; }
+        .hero { text-align: center; margin-bottom: 2rem; padding-bottom: 1rem; }
+        .hero .main-title { font-size: 2.8rem; font-weight: 800; background: linear-gradient(135deg,#FFFFFF,#4facfe,#00f2fe); background-clip: text; -webkit-background-clip: text; color: transparent; letter-spacing: -0.5px; margin-bottom: 0.5rem; line-height: 1.2; }
+        .hero .sub { font-size: 1rem; color: #8ba9e6; letter-spacing: 1px; display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; }
+        .hero .sub span { position: relative; }
+        .hero .sub span:not(:last-child)::after { content: "|"; margin-left: 1.5rem; color: #4facfe; }
+        .strategic-line { background: rgba(8,18,35,0.6); backdrop-filter: blur(4px); border-radius: 2rem; padding: 1.2rem 1.5rem 1.8rem; margin-bottom: 3rem; border: 1px solid rgba(79,172,254,0.2); transition: all 0.2s ease; }
+        .strategic-line:hover { border-color: rgba(79,172,254,0.5); box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
+        .line-header { display: flex; align-items: center; gap: 12px; margin-bottom: 1.2rem; padding-bottom: 0.75rem; border-bottom: 2px solid rgba(79,172,254,0.5); position: relative; }
+        .line-header::before { content: ""; position: absolute; left: 0; bottom: -2px; width: 60px; height: 2px; background: linear-gradient(90deg,#4facfe,#00f2fe); border-radius: 2px; }
+        .line-header i { font-size: 1.8rem; color: #4facfe; filter: drop-shadow(0 0 4px #00f2fe); }
+        .line-header h2 { font-size: 1.6rem; font-weight: 700; background: linear-gradient(135deg,#e0f2fe,#a5f3fc); background-clip: text; -webkit-background-clip: text; color: transparent; letter-spacing: -0.3px; }
+        .line-desc { font-size: 0.8rem; color: #8ba9e6; margin-left: auto; background: rgba(0,0,0,0.3); padding: 0.2rem 0.8rem; border-radius: 20px; }
+        .map-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 1.8rem; margin-top: 0.5rem; }
+        .strategy-card { background: rgba(6,15,30,0.7); backdrop-filter: blur(8px); border-radius: 1.5rem; border: 1px solid rgba(79,172,254,0.5); transition: all 0.3s ease; cursor: pointer; overflow: hidden; box-shadow: 0 8px 20px rgba(0,0,0,0.4); }
+        .strategy-card:hover { transform: translateY(-8px); border-color: #4facfe; box-shadow: 0 12px 28px rgba(0,180,255,0.3),0 0 15px rgba(0,242,254,0.3); background: rgba(10,25,55,0.8); }
+        .card-header { padding: 1.2rem 1.2rem 0.6rem; border-bottom: 1px dashed rgba(79,172,254,0.4); display: flex; align-items: center; gap: 12px; }
+        .stage-icon { width: 48px; height: 48px; background: linear-gradient(145deg,#0f1a3a,#030b1c); border-radius: 1rem; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; color: #4facfe; border: 1px solid #2c5a9e; box-shadow: 0 0 6px #00a6ff; }
+        .stage-title h3 { font-size: 1.2rem; font-weight: 700; }
+        .card-preview { padding: 0.8rem 1.2rem 1.2rem; font-size: 0.85rem; color: #ccddf8; line-height: 1.5; }
+        .detail-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.88); backdrop-filter: blur(12px); z-index: 2000; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: opacity 0.25s ease, visibility 0.25s; padding: 2rem; }
+        .detail-overlay.active { opacity: 1; visibility: visible; }
+        .detail-container { background: linear-gradient(145deg,#0a1128cc,#030714dd); backdrop-filter: blur(20px); width: 100%; max-width: 1300px; height: 90vh; max-height: 90vh; border-radius: 2rem; border: 1px solid rgba(79,172,254,0.7); box-shadow: 0 25px 45px rgba(0,0,0,0.5),0 0 30px rgba(79,172,254,0.3); display: flex; flex-direction: column; overflow: hidden; animation: slideUp 0.3s cubic-bezier(0.2,0.9,0.4,1.1); }
+        @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .detail-header { padding: 1.5rem 2rem; border-bottom: 1px solid rgba(79,172,254,0.4); display: flex; justify-content: space-between; align-items: center; background: rgba(3,10,25,0.6); flex-shrink: 0; }
+        .detail-title { display: flex; align-items: center; gap: 16px; font-size: 1.6rem; font-weight: 700; }
+        .detail-title i { font-size: 2rem; color: #4facfe; }
+        .detail-close { background: rgba(30,41,75,0.8); border: none; width: 44px; height: 44px; border-radius: 60px; font-size: 1.6rem; cursor: pointer; color: #bfd9ff; display: flex; align-items: center; justify-content: center; }
+        .detail-close:hover { background: #4facfe; color: #030714; transform: rotate(90deg); }
+        .detail-body { flex: 1; overflow-y: auto; padding: 1.8rem 2rem 2rem; scrollbar-width: thin; }
+        .detail-body::-webkit-scrollbar { width: 6px; }
+        .detail-body::-webkit-scrollbar-track { background: #1e2a46; border-radius: 10px; }
+        .detail-body::-webkit-scrollbar-thumb { background: #4facfe; border-radius: 10px; }
+        .detail-card { background: rgba(12,22,45,0.5); border-radius: 1.5rem; padding: 1.2rem 1.5rem; margin-bottom: 1.8rem; border-left: 3px solid #4facfe; }
+        .detail-card h3 { font-size: 1.35rem; font-weight: 600; margin-bottom: 1rem; display: flex; align-items: center; gap: 10px; color: #c4e2ff; }
+        .detail-card ul { list-style: none; padding-left: 0; }
+        .detail-card li { margin-bottom: 0.7rem; display: flex; align-items: flex-start; gap: 12px; font-size: 0.95rem; line-height: 1.45; color: #e0edff; }
+        .detail-card li i { margin-top: 0.2rem; color: #60a5fa; font-size: 0.9rem; width: 20px; }
+        .grid-2col { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 1.5rem; }
+        @media (max-width: 780px) { .detail-container { height: 95vh; max-height: 95vh; } .detail-header { padding: 1rem 1.2rem; } .detail-title { font-size: 1.2rem; } .detail-body { padding: 1.2rem; } .grid-2col { grid-template-columns: 1fr; } .hero .main-title { font-size: 1.8rem; } .hero .sub span:not(:last-child)::after { margin-left: 0.5rem; } .strategic-line { padding: 1rem; } .line-header h2 { font-size: 1.3rem; } .line-header i { font-size: 1.4rem; } }
+        .footer-note { text-align: center; font-size: 0.7rem; margin-top: 2rem; color: #6a86b0; }
+        .system-info { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid rgba(79,172,254,0.3); text-align: center; font-size: 0.75rem; color: #7c8db0; line-height: 1.6; }
+        .system-info p { margin: 0.2rem 0; }
+        .system-info .highlight { color: #4facfe; }
+    </style>
+</head>
+<body>
+<div class="tech-bg"></div>
+<div class="container">
+    <div class="hero">
+        <div class="main-title">企业全生命周期「业财税法」全链路智能管控平台</div>
+        <div class="sub">
+            <span>双主线战略推演</span>
+            <span>业财税法四维穿透</span>
+            <span>一站式数字化管控</span>
+        </div>
+    </div>
+
+    <div class="strategic-line">
+        <div class="line-header">
+            <i class="fas fa-chart-line"></i>
+            <h2>📌 全生命周期主线</h2>
+            <div class="line-desc">战略节点：设立 → 扩张 → 并购 → 退出</div>
+        </div>
+        <div id="lifecycleGrid" class="map-grid"></div>
+    </div>
+
+    <div class="strategic-line">
+        <div class="line-header">
+            <i class="fas fa-cogs"></i>
+            <h2>🔧 全业务环节主线</h2>
+            <div class="line-desc">职能支撑 · 业财税法深度融合</div>
+        </div>
+        <div id="businessGrid" class="map-grid"></div>
+    </div>
+
+    <div class="strategic-line">
+        <div class="line-header">
+            <i class="fas fa-cloud-upload-alt"></i>
+            <h2>💡 数字化转型与信息化系统建设</h2>
+            <div class="line-desc">业务场景驱动 · 一站式数字化解决方案</div>
+        </div>
+        <div id="digitalGrid" class="map-grid"></div>
+    </div>
+    </div>
+
+    <div class="system-info">
+        <p><span class="highlight">系统名称：</span>企业全生命周期「业财税法」全链路智能管控平台</p>
+        <p><span class="highlight">系统开发者：</span>黄榕</p>
+        <p><span class="highlight">最新版本：</span>1.0版本（内测版本）</p>
+        <p><span class="highlight">系统开发时间：</span>2026年3月31日</p>
+    </div>
+</div>
+
+<div id="fullDetailPanel" class="detail-overlay">
+    <div class="detail-container">
+        <div class="detail-header">
+            <div class="detail-title"><i id="detailIcon" class="fas fa-chart-line"></i><span id="detailStageName">阶段名称</span></div>
+            <button class="detail-close" id="closeDetailBtn"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="detail-body" id="detailBodyContent"></div>
+    </div>
+</div>
+
+<script>
+    // 全生命周期主线 + 全业务环节主线（共12个节点）- 优化后的10大场景（按逻辑排序）
+    const lifecycleBusinessStages = [
+        { id:1, name:"公司设立与股权架构", icon:"fa-building", line:"lifecycle", order:1,
+          summary: "涵盖股东选择、股权架构设计、章程制定、控制权保护、激励平台搭建，奠定企业治理根基。",
+          bizScenarios: [
+            "1. 股东出资方式与注册资本规划：货币、知识产权、实物出资的税务成本对比",
+            "2. 股权架构顶层设计：直接持股、间接持股、有限合伙平台的利弊权衡",
+            "3. 创始人控制权保护机制：一致行动协议、AB股设置、一票否决权条款的落地",
+            "4. 公司章程个性化条款设计：表决权比例、优先购买权、股东退出机制等治理红线",
+            "5. 员工股权激励平台搭建：预留股份比例、行权条件、税务递延备案安排",
+            "6. 注册地址与税收洼地适配：区域性税收优惠、财政返还的可持续性评估",
+            "7. 行业准入资质与前置审批办理：金融、教育、医疗等特殊行业的许可证门槛",
+            "8. 银行开户、税务登记、社保公积金开户全流程：合规节点与常见踩坑点",
+            "9. 企业印章与证照管理制度：物理印章与电子印章并行、使用审批流程",
+            "10. 发起人法律责任防火墙：一人公司财产混同风险、股东连带责任防范"
+          ],
+          financePoints: ["1. 实缴资本入账会计分录与印花税申报（资金账簿）","2. 非货币出资评估入账及递延纳税备案","3. 开办费税务处理（一次性扣除或分期摊销）","4. 筹建期发票合规性与进项税留抵","5. 认缴未实缴利息支出税前扣除限制分析","6. 股权代持还原的税务成本测算","7. 不同持股架构下的分红税负差异对比","8. 注册资本与经营规模匹配性财务评估","9. 筹建期费用资本化与费用化划分","10. 税务登记后首次申报时间节点管控"],
+          taxRisks: ["1. 认缴未实缴导致利息支出不得税前扣除","2. 股权代持还原被视同股权转让征收个税","3. 未及时税务登记面临罚款及滞纳金","4. 非货币出资未评估被核定计税基础","5. 注册地址与实际经营地不一致引发稽查","6. 章程缺失导致股权转让税基争议","7. 未按时申报印花税（资金账簿）","8. 认缴制下抽逃出资的税务连带责任","9. 股权架构不合理造成未来转股高额税负","10. 税收洼地注册但无实质经营被调整"],
+          legalRisks: ["1. 隐名代持股权确权纠纷及执行风险","2. 公司章程未明确三会权限导致治理僵局","3. 出资不实或抽逃出资引发股东连带责任","4. 未及时办理工商变更引发行政处罚","5. 股东协议与章程冲突导致条款无效","6. 一人有限公司财产混同的无限责任风险","7. 发起人股东对设立行为承担连带责任","8. 股权激励平台设计不当引发纠纷","9. 注册地址虚假被列入经营异常名录","10. 印章管理混乱导致越权签约风险"],
+          internalControls: ["1. 制定《股东会议事规则》和《董事会议事规则》","2. 建立银行共管账户及出资证明文件归档","3. 财务制度与审批权限分离（初创期即规范）","4. 印章使用登记与双人保管制度","5. 证照年检及信息变更预警台账","6. 章程及股东协议版本控制机制","7. 股权代持书面协议及公证留存","8. 注册地址与经营地址一致性自查","9. 筹建期费用报销双签审批","10. 税务登记后税种核定复核流程"]
+        },
+        { id:12, name:"企业扩张与多元化", icon:"fa-globe", line:"lifecycle", order:2,
+          summary: "跨区域经营、集团化管控、新业务孵化、海外投资，实现规模扩张与产业协同。",
+          bizScenarios: [
+            "1. 扩张路径选择：分公司、子公司、办事处的适用场景与税负对比",
+            "2. 集团化管控架构设计：母子架构、总分架构的权责划分与合并报表范围",
+            "3. 新业务线独立核算：内部定价机制、成本分摊协议与转移定价文档",
+            "4. 海外市场进入策略：绿地投资、合资、特许经营的合规门槛与外汇管制",
+            "5. 业务分拆享受税收优惠：将高利润业务独立为小微企业，合规性评估",
+            "6. 跨区域税务登记与汇总纳税：总分机构分配比例备案与跨省协调",
+            "7. 集团内部资金池管理：资金归集、借贷利率、增值税视同销售问题",
+            "8. 产业链延伸投资：向上游并购或自建产能的可行性分析与风险对冲",
+            "9. 品牌授权与加盟体系扩张：商标许可、加盟费税务处理与反垄断风险",
+            "10. 新市场进入的合规评估：行业准入、反垄断申报、数据本地化要求"
+          ],
+          financePoints: ["1. 总分机构汇总纳税与跨省分配比例备案","2. 集团内部资金池利息增值税及所得税处理","3. 新业务初期亏损的税务递延筹划","4. 合并财务报表范围判断（控制权标准）","5. 分拆业务资产划转的所得税特殊性处理","6. 跨境投资架构中的受控外国企业规则","7. 集团内关联交易定价政策文档准备","8. 新设子公司资本弱化债资比监控","9. 业务分拆后小微企业优惠衔接管理","10. 海外利润汇回的预提税优化"],
+          taxRisks: ["1. 跨区域未办理税务登记被认定为无证经营","2. 关联交易定价不公允引发特别纳税调整","3. 滥用税收洼地被税务机关反避税调查","4. 境外子公司利润未分配视同分配风险","5. 集团资金池未签合同被认定无偿借贷","6. 分拆业务不符合商业实质被合并纳税","7. 跨境交易未代扣代缴预提税","8. 汇总纳税分支机构未按期备案","9. 转移定价文档缺失面临处罚","10. 受控外国企业利润强制征税"],
+          legalRisks: ["1. 境外子公司违反FCPA等反腐败法规","2. 集团内部关联交易损害小股东利益诉讼","3. 新业务领域资质牌照缺失导致停业","4. 跨境投资未履行ODI备案被处罚","5. 分拆业务涉及债权人保护问题","6. 合资企业控制权纠纷","7. 境外子公司劳动法合规差异风险","8. 集团内部担保突破限额风险","9. 新市场进入违反反垄断申报","10. 境外数据跨境传输违规"],
+          internalControls: ["1. 集团统一财务系统与授权体系","2. 内部审计全覆盖及区域合规检查机制","3. 新业务风险评估与现金流压力测试","4. 跨境投资事前合规审查清单","5. 关联交易定价文档年度更新制度","6. 境外子公司财务报表定期报送","7. 集团内部资金池合同及利率备案","8. 新业务法律合规尽职调查流程","9. 分拆业务债权人通知程序","10. 境外反腐败培训与举报机制"]
+        },
+        { id:11, name:"投融资与并购扩张", icon:"fa-charging-station", line:"lifecycle", order:3,
+          summary: "股权/债权融资、并购尽调、交易结构设计、对赌协议，助力资本运作与战略扩张。",
+          bizScenarios: [
+            "1. 融资路径规划：股权融资（天使/VC/PE）、债权融资（流贷/项目贷/发债）的优劣势分析",
+            "2. 融资协议核心条款谈判：估值、反稀释、优先清算权、一票否决权的财务影响",
+            "3. 并购标的筛选与初步接触：保密协议（NDA）、意向书（LOI）的关键条款",
+            "4. 财务、税务、法律尽职调查：隐性债务、关联交易、税务风险的穿透核查",
+            "5. 交易结构设计：股权收购vs资产收购的税负差异与法律风险",
+            "6. 对赌协议（业绩补偿/回购）设计：触发条件、补偿方式、税务处理",
+            "7. 并购整合计划（100天计划）：人员、系统、文化的整合难点与应对",
+            "8. 融资后估值调整与反稀释条款：后续轮次融资的股权稀释保护",
+            "9. 跨境并购中的国家安全审查（CFIUS）申报与应对策略",
+            "10. 并购贷款与杠杆融资：资金安排、抵押担保、还款来源测算"
+          ],
+          financePoints: ["1. 股权融资溢价计入资本公积，个人投资者个税代扣","2. 并购对价分摊（PPA）与商誉初始确认","3. 融资顾问费、中介费税前扣除凭证要求","4. 特殊性税务重组适用条件及备案时限","5. 并购中资产收购的增值税进项抵扣","6. 对赌协议补偿的税务处理（当期/递延）","7. 并购贷款利息资本化与费用化划分","8. 被并购方亏损弥补限制计算","9. 融资租赁与经营租赁的税会差异","10. 并购后商誉减值测试与税务影响"],
+          taxRisks: ["1. 对赌协议补偿涉税性质争议（股权调整或捐赠）","2. 特殊性重组不符合条件被追缴税款及滞纳金","3. 境外投资受控外国企业利润视同分配风险","4. 并购中隐性债务税务连带责任","5. 融资顾问费无发票不得税前扣除","6. 股权收购未备案特殊性税务处理","7. 并购商誉减值不得税前扣除","8. 跨境并购未申报境外所得","9. 对赌补偿未代扣代缴个税","10. 并购中资产转让未缴增值税"],
+          legalRisks: ["1. 并购反垄断申报未通过导致交易终止","2. 目标公司隐性债务及未决诉讼担保追偿","3. 对赌协议触发后的诉讼仲裁与执行困难","4. 并购中员工安置劳动争议","5. 跨境并购国家安全审查未通过","6. 融资协议中控制权条款引发诉讼","7. 并购整合中知识产权侵权","8. 对赌回购履行不能风险","9. 并购贷款抵押物价值不足","10. 尽调遗漏导致欺诈索赔"],
+          internalControls: ["1. 投资委员会项目评审机制与投票记录","2. 投后管理及对赌业绩跟踪报告制度","3. 法务、财务、税务三方尽调清单标准化","4. 并购整合100天计划执行监控","5. 融资协议条款合规审查流程","6. 并购贷款资金用途专户监管","7. 对赌协议触发预警与应对预案","8. 并购后商誉减值测试年度评估","9. 跨境并购法律意见书强制要求","10. 融资后信息披露与投资者关系管理"]
+        },
+        { id:6, name:"重组/清算与注销", icon:"fa-door-open", line:"lifecycle", order:4,
+          summary: "企业退出、清算注销、资产处置、税务清缴，确保风险终结与合规退出。",
+          bizScenarios: [
+            "1. 退出路径选择：解散清算、破产重整、简易注销的适用条件与时间成本",
+            "2. 股东会决议与清算组成立：决策程序、清算组职责及法律责任",
+            "3. 债权人通知与公告程序：登报、国家企业信用信息公示系统的合规操作",
+            "4. 清算审计与剩余财产分配：资产盘点、债务清偿、剩余财产税务处理",
+            "5. 员工安置方案：经济补偿金计算、社保减员、劳动争议预防",
+            "6. 资产处置与债权债务清理：变卖资产、应收应付核销的税务处理",
+            "7. 税务注销清税申报：增值税、所得税、清算所得的汇算清缴",
+            "8. 工商注销与印章缴销：注销登记材料准备、印章销毁证明",
+            "9. 银行账户注销与剩余资金划转：资金流向记录、股东分配凭证",
+            "10. 破产重整程序中的债权人保护：管理人职责、债权人会议表决机制"
+          ],
+          financePoints: ["1. 清算所得计算（资产变现收入-账面价值-清算费用）","2. 剩余资产分配给股东的税务处理（股息or投资成本收回）","3. 欠税清缴及发票缴销流程","4. 股东投资损失税前扣除资料备查","5. 清算期间企业所得税汇算清缴","6. 资产处置增值税及土地增值税计算","7. 应付账款无需支付转入收入处理","8. 清算费用合理性审核标准","9. 未分配利润转增股本清算时补税","10. 简易注销税务承诺责任"],
+          taxRisks: ["1. 未完成税务注销即工商注销，法人连带补税责任","2. 隐匿资产或转移利润逃避清算税款涉刑风险","3. 未保留近10年会计档案，稽查应对缺失","4. 清算所得未申报被核定征收","5. 资产处置价格偏低被纳税调整","6. 剩余财产分配未代扣股东个税","7. 简易注销后税务机关追索欠税","8. 清算组未履行清税报告义务","9. 关联企业间资产转移未缴税","10. 清算期间继续经营未申报"],
+          legalRisks: ["1. 未依法通知已知债权人导致股东承担补充赔偿责任","2. 清算组履职不当造成损失需承担赔偿责任","3. 简易注销程序下虚假承诺的行政及民事风险","4. 员工安置方案不合规引发劳动仲裁","5. 清算期间处置资产程序违法","6. 未公告或公告期不足导致清算无效","7. 清算组未及时申请破产造成扩大损失","8. 股东在清算中滥用独立地位","9. 未缴销印章引发后续冒用风险","10. 清算档案丢失无法证明程序合法"],
+          internalControls: ["1. 制定清算退出预案，聘请专业清算顾问","2. 妥善处置债权债务及员工安置并留存协议","3. 按规保管会计凭证至少10年，建立电子备份","4. 清算组职责分工与会议记录","5. 债权人通知程序双人复核","6. 资产处置询价及审批流程","7. 税务注销前预检清单","8. 简易注销适用性内部自查表","9. 清算报告法律意见书","10. 注销后印章销毁证明归档"]
+        },
+        // 全业务环节主线 - 优化后的10大场景（按逻辑排序）
+        { id:7, name:"采购与供应链", icon:"fa-truck", line:"business", order:5,
+          summary: "供应商准入、采购合同、库存管理、供应链融资，保障物资稳定与成本优化。",
+          bizScenarios: [
+            "1. 供应商全生命周期管理：准入标准、绩效评估、淘汰机制的闭环设计",
+            "2. 采购合同风险管控：付款条件、质量保证、违约责任、争议解决条款",
+            "3. 采购需求计划与预算控制：避免库存积压或断供，与销售预测联动",
+            "4. 采购订单三单匹配：采购订单、入库单、发票的自动比对与异常处理",
+            "5. 应付账款与供应链融资：账期管理、保理贴现、供应商付款计划",
+            "6. 存货盘点与库龄分析：呆滞料预警、跌价准备计提与税务申报",
+            "7. 采购返利与折扣处理：商务谈判与税务合规（冲减成本vs视同销售）",
+            "8. 跨境采购合规：关税、进口增值税、制裁清单筛查",
+            "9. 供应链中断应急管理：备用供应商、安全库存、替代方案",
+            "10. 采购数据分析与成本优化：价格趋势、采购集中度、供应商集中度"
+          ],
+          financePoints: ["1. 进项税额抵扣凭合规增值税专用发票","2. 暂估入库管理及冲销时效","3. 存货计价方法（先进先出/加权平均）一致性","4. 采购返利需冲减成本并调整进项税","5. 供应链融资贴现利息资本化判断","6. 采购运费分摊与进项抵扣","7. 采购退货的税务红字处理","8. 供应商折扣与现金折扣会计处理差异","9. 采购合同印花税计税依据","10. 库存跌价准备计提与转回"],
+          taxRisks: ["1. 接受虚开发票或异常凭证，进项转出+罚款","2. 存货损失未按规定专项申报资产损失","3. 采购返利未冲减成本导致利润虚高多缴税","4. 暂估入库长期挂账未冲销","5. 采购退货未开红字发票","6. 跨境采购未代扣代缴增值税","7. 采购合同未缴印花税","8. 供应链融资贴现利息无发票","9. 存货报废未做进项转出","10. 采购个人供应商未代扣个税"],
+          legalRisks: ["1. 供应商合同违约及质量索赔条款缺失","2. 商业贿赂构成不正当竞争刑事责任","3. 国际采购中的关税、制裁合规风险","4. 采购数据泄露违反商业秘密","5. 供应商环保违规连带责任","6. 采购产品知识产权侵权","7. 采购合同争议管辖权不利","8. 供应商断供违约责任不清","9. 采购付款超期产生滞纳金","10. 供应商资质造假未审核"],
+          internalControls: ["1. 供应商准入资质审核与黑白名单制度","2. 采购、验收、付款三权分离审批","3. 定期存货盘点及差异追责机制","4. 采购合同法律审核流程","5. 采购订单与预算联动控制","6. 供应商绩效季度评估","7. 采购返利核对与入账复核","8. 供应链融资协议审批权限","9. 采购数据加密与访问控制","10. 供应商断供应急预案演练"]
+        },
+        { id:3, name:"研发与技术创新", icon:"fa-flask", line:"business", order:6,
+          summary: "研发项目全周期管理、费用归集、知识产权布局、高新资质维护，驱动技术领先。",
+          bizScenarios: [
+            "1. 研发项目立项决策：市场需求、技术可行性、研发投入产出评估",
+            "2. 研发费用归集与辅助账建立：人员人工、直接投入、折旧费用与长期待摊费用",
+            "3. 技术开发合同认定与备案：享受免征增值税的合同范本与备案流程",
+            "4. 专利申请与知识产权布局：核心专利、外围专利、商业秘密保护策略",
+            "5. 研发人员绩效考核与激励：项目奖金、股权激励的分配机制",
+            "6. 研发样品测试与试生产：样品领用、费用资本化与费用化划分",
+            "7. 研发成果转化与产业化：技术转让、许可使用的税务优惠",
+            "8. 产学研合作与经费管理：与高校/科研院所的合作协议、经费支出合规",
+            "9. 高新技术企业申报与复审：研发费用占比、高新收入占比、知识产权数量",
+            "10. 研发数据合规：个人信息保护、出口管制、科研伦理审查"
+          ],
+          financePoints: ["1. 研发费用加计扣除100%及辅助账规范","2. 技术开发合同免征增值税备案","3. 无形资产摊销年限及税收优惠（如软件2年）","4. 高新企业研发费用占比指标监控","5. 研发人员人工费用归集范围","6. 研发材料费用与生产费用区分","7. 研发设备加速折旧与加计扣除叠加","8. 研发失败项目的费用处理","9. 研发成果转让的所得税优惠","10. 委托研发费用加计扣除比例"],
+          taxRisks: ["1. 研发费用归集不准确，多列人员人工风险","2. 虚增研发人员享受加计扣除被稽查","3. 未留存立项及验收资料，备查失败","4. 研发费用与生产成本混同","5. 委托研发未取得合规发票","6. 研发样品收入未冲减费用","7. 高新复审研发费用占比不达标","8. 技术开发合同未备案无法免税","9. 研发设备混用于生产未分摊","10. 研发形成无形资产未摊销"],
+          legalRisks: ["1. 职务发明专利权属争议及离职员工纠纷","2. 技术秘密泄露及竞业限制协议缺失","3. 研发数据跨境传输违反网络安全法","4. 产学研合作知识产权归属不清","5. 研发成果侵权第三方专利","6. 研发样品试用责任未约定","7. 高新申报材料造假行政处罚","8. 研发人员竞业限制补偿争议","9. 开源软件使用合规风险","10. 研发合同技术出口管制"],
+          internalControls: ["1. 研发项目全生命周期管理系统（立项-验收）","2. 费用按项目独立核算，预算控制超支预警","3. 知识产权申请与保护流程标准化","4. 研发人员工时填报与审核","5. 研发材料领用与生产区分","6. 技术开发合同备案复核","7. 高新指标季度监控","8. 研发数据分类分级管理","9. 产学研合同法务审核","10. 研发成果转化收益分配制度"]
+        },
+        { id:4, name:"生产/服务运营", icon:"fa-industry", line:"business", order:7,
+          summary: "生产计划、成本核算、质量管控、安全生产，实现高效运营与成本可控。",
+          bizScenarios: [
+            "1. 生产计划排程与物料需求计划（MRP）：订单交付、产能平衡、物料齐套率",
+            "2. 标准成本制定与实际成本差异分析：直接材料、直接人工、制造费用差异",
+            "3. 生产工单管理：领料、工时记录、完工入库的全流程闭环",
+            "4. 在制品盘点与损耗控制：盘点方法、损耗率考核、废品处理",
+            "5. 固定资产维护与折旧计提：设备台账、维修计划、资产减值测试",
+            "6. 质量检验流程：来料检验、过程检验、成品检验，不合格品追溯",
+            "7. 安全生产与环保合规：风险源辨识、应急预案、环保监测数据",
+            "8. 外包加工管理：外协厂商选择、订单对账、质量验收",
+            "9. 能源消耗与节能减排核算：能耗统计、节能项目投资回报分析",
+            "10. 服务交付SOP与客户满意度跟踪：服务标准、投诉处理、满意度测评"
+          ],
+          financePoints: ["1. 制造费用分摊标准（人工工时/机器工时）一致性","2. 固定资产折旧方法（年限平均/加速）选择","3. 废品损失与正常损耗的税务处理差异","4. 低值易耗品一次摊销或五五摊销法","5. 直接材料与直接人工成本归集","6. 在制品成本计算（约当产量法）","7. 外包加工费发票合规与抵扣","8. 安全生产费计提与使用","9. 环保设备投资抵免所得税","10. 服务成本收入配比原则"],
+          taxRisks: ["1. 成本结转与收入确认不匹配，利润失真","2. 资产折旧年限/残值随意调整未备案","3. 私车公用费用列支无租赁协议及发票","4. 废品损失未做进项转出","5. 外包加工无发票税前扣除风险","6. 安全生产费超范围使用","7. 环保处罚导致税收优惠取消","8. 制造费用分摊不合理","9. 在制品盘点差异未处理","10. 服务收入跨期确认"],
+          legalRisks: ["1. 产品质量责任引发消费者权益诉讼","2. 安全生产事故导致行政处罚及刑事责任","3. 环保排污许可超限或危废处置违规","4. 外包加工方劳动纠纷连带责任","5. 固定资产权属不清（融资租赁）","6. 服务交付SOP不达标违约","7. 能源消耗超标面临限产","8. 质量检验记录缺失举证不能","9. 安全生产培训缺失","10. 环保数据造假刑事责任"],
+          internalControls: ["1. 作业成本法与标准成本差异分析报告","2. 生产工单与领料单闭环控制，杜绝飞单","3. 质量成本及损耗考核纳入部门KPI","4. 固定资产定期盘点与标签管理","5. 外包加工方资质审核与合同管理","6. 安全生产日巡查与记录","7. 环保在线监测数据复核","8. 服务交付SOP执行检查","9. 能源消耗月度分析","10. 不合格品处理审批流程"]
+        },
+        { id:5, name:"市场营销与销售", icon:"fa-chart-line", line:"business", order:8,
+          summary: "客户画像、销售渠道、定价策略、信用管理，驱动收入增长与回款安全。",
+          bizScenarios: [
+            "1. 市场细分与目标客户画像：行业、规模、采购行为、决策链分析",
+            "2. 销售渠道建设：直销、经销、电商、代理的渠道政策与利润分配",
+            "3. 定价策略与折扣审批权限：成本加成、竞争导向、动态定价模型",
+            "4. 销售合同评审与信用额度授予：付款条件、违约条款、信用评级模型",
+            "5. 订单处理与发货跟踪：合同履约、物流协同、客户交付体验",
+            "6. 应收账款催收与账龄分析：逾期分级、催收策略、坏账计提",
+            "7. 营销活动策划与费用预算：ROI测算、效果评估、合规审查",
+            "8. 经销商返利与积分兑换：返利计算、税务处理、财务核算",
+            "9. 客户投诉处理与售后服务：投诉闭环、满意度提升、复购率分析",
+            "10. 销售提成与奖金计算：提成规则、业绩考核、个税代扣"
+          ],
+          financePoints: ["1. 收入确认时点（控制权转移 vs 开票）","2. 销售折扣、现金折扣的税务处理（折扣额冲减收入）","3. 佣金及手续费税前扣除限额（合同金额5%）","4. 返利、积分等促销活动视同销售风险","5. 应收账款坏账准备计提与税前扣除","6. 营销费用（广告费、业务宣传费）税前扣除限额","7. 销售提成个人所得税代扣代缴","8. 退货与折让的红字发票处理","9. 经销商保证金税务处理","10. 跨境销售出口退税申报"],
+          taxRisks: ["1. 提前确认收入或延期确认调节利润","2. 虚开发票、为他人走账风险","3. 佣金未取得合规发票不得税前扣除","4. 返利未冲减收入多缴税","5. 营销费用超限额未纳税调增","6. 积分兑换未视同销售","7. 应收账款坏账未专项申报","8. 销售提成未代扣个税","9. 跨境销售未申报出口退税","10. 折扣与返利混淆税务处理"],
+          legalRisks: ["1. 虚假宣传、广告法违规（极限词）","2. 价格欺诈及反垄断风险（纵向垄断协议）","3. 数据营销侵犯个人隐私面临诉讼","4. 销售合同格式条款无效","5. 经销商窜货合同违约","6. 客户信用额度授予不当坏账","7. 营销活动侵犯肖像权","8. 售后服务不达标消费者投诉","9. 销售提成制度引发劳动纠纷","10. 跨境销售违反出口管制"],
+          internalControls: ["1. 客户信用额度分级及回款预警系统","2. 合同审批与定价权限分离，避免利益输送","3. 销售费用预算及核销流程线上化","4. 应收账款账龄分析与催收责任到人","5. 返利计算与发放复核机制","6. 营销活动合规审查清单","7. 销售提成计算双人复核","8. 客户投诉闭环管理系统","9. 销售订单与发货匹配检查","10. 经销商合同年度评审"]
+        },
+        { id:8, name:"人力资源与薪酬", icon:"fa-users", line:"business", order:9,
+          summary: "招聘、薪酬、社保、股权激励、劳动合规，激发人才活力，降低用工风险。",
+          bizScenarios: [
+            "1. 人力资源规划与组织架构设计：岗位编制、任职资格、职级体系",
+            "2. 招聘全流程管理：需求审批、招聘渠道、面试评估、背景调查",
+            "3. 劳动合同签订与续签管理：试用期、无固定期限合同、竞业限制",
+            "4. 考勤与休假管理：排班、加班审批、年休假计算",
+            "5. 薪酬计算与个税代扣代缴：工资结构、社保公积金基数、专项附加扣除",
+            "6. 社保公积金合规缴纳：基数核定、补缴、滞纳金风险",
+            "7. 年终奖与绩效奖金分配：分配方案、税务优化（单独计税vs合并计税）",
+            "8. 股权激励计划设计与行权管理：期权、限制性股票、员工持股平台",
+            "9. 员工培训与教育经费使用：培训计划、经费预算、税前扣除",
+            "10. 离职面谈与劳动争议预防：离职流程、经济补偿金、竞业限制启动"
+          ],
+          financePoints: ["1. 工资薪金个税累计预扣及汇算清缴","2. 社保公积金足额缴纳基数的合规检查","3. 股权激励行权递延纳税政策适用","4. 职工教育经费、福利费限额扣除（8%/14%）","5. 年终奖单独计税与并入综合所得选择","6. 离职补偿金个税免税条件","7. 劳务报酬代扣代缴预扣率","8. 企业年金递延纳税备案","9. 补充医疗保险税前扣除","10. 灵活用工平台发票合规"],
+          taxRisks: ["1. 虚列人员工资，冒用身份信息被稽查","2. 未代扣代缴个税，罚款50%-3倍","3. 灵活用工平台不合规发票入账风险","4. 社保基数不足额缴纳滞纳金","5. 股权激励未备案递延纳税","6. 福利费超限额未纳税调增","7. 年终奖计税方法错误","8. 离职补偿金超免税标准","9. 劳务报酬未代扣个税","10. 企业年金未备案"],
+          legalRisks: ["1. 劳动合同未签订导致双倍工资风险","2. 竞业限制协议无效或补偿金争议","3. 不合规裁员引发群体性劳动仲裁","4. 加班费计算基数争议","5. 社保公积金未足额缴纳面临补缴+罚款","6. 招聘歧视行政处罚","7. 股权激励纠纷诉讼","8. 灵活用工认定为事实劳动关系","9. 员工信息泄露侵犯隐私","10. 离职员工商业秘密侵权"],
+          internalControls: ["1. 考勤系统与薪酬核算数据隔离复核","2. 绩效考核与薪酬调整联动审批","3. 劳动合同及保密协议电子化归档","4. 社保公积金基数年度稽核","5. 股权激励行权计划与税务备案","6. 招聘录用合规检查清单","7. 离职面谈与竞业启动审批","8. 灵活用工协议法务审核","9. 员工培训记录归档","10. 薪酬数据加密与权限控制"]
+        },
+        { id:2, name:"资金筹集与融资", icon:"fa-hand-holding-usd", line:"business", order:10,
+          summary: "资金预测、银行授信、股权融资、政府补贴，保障现金流安全与资本结构优化。",
+          bizScenarios: [
+            "1. 年度资金需求预测与融资计划：滚动预算、现金流缺口分析",
+            "2. 银行授信申请与担保措施：信用贷款、抵押贷款、担保方式选择",
+            "3. 股权融资路演与投资意向书谈判：估值模型、尽调清单、投资协议条款",
+            "4. 融资协议核心条款：反稀释、优先清算权、一票否决权的财务影响",
+            "5. 资金到账与使用监管：专户管理、用途追踪、合规性审查",
+            "6. 利息计算与还本付息安排：利率类型、还款计划、资金成本核算",
+            "7. 政府补贴申请与专项审计：补贴政策匹配、申报材料、验收审计",
+            "8. 融资租赁与资产售后回租：优化资产负债率、改善现金流",
+            "9. 内源性融资规划：利润留存、股利政策、再投资决策",
+            "10. 融资后信息披露与投资者关系管理：定期报告、重大事项披露"
+          ],
+          financePoints: ["1. 利息支出资本化与费用化区分，债资比限制","2. 股权融资溢价计入资本公积，个人投资者税务备案","3. 融资顾问费需合规发票方可税前扣除","4. 对赌协议中的税务处理（股份回购或补偿）","5. 政府补贴收入的所得税处理（不征税收入条件）","6. 融资租赁租入资产折旧与利息分摊","7. 售后回租资产增值税处理","8. 内源性融资未分配利润留存决策","9. 可转债利息与转股税务处理","10. 融资担保费税前扣除"],
+          taxRisks: ["1. 明股实债被认定为利息，缺少发票风险","2. 个人投资者未申报股权转让个税","3. 融资资金用途与备案不符引发稽查","4. 债资比超标利息不得扣除","5. 对赌补偿未代扣个税","6. 政府补贴未备案作不征税收入","7. 融资租赁合同未缴印花税","8. 售后回租资产被认定销售","9. 内源性融资导致个税风险","10. 可转债利息税前扣除不合规"],
+          legalRisks: ["1. 对赌协议效力争议及回购义务履行风险","2. 非法集资法律红线（公开募集）","3. 投资协议中优先权条款引发的控制权诉讼","4. 担保措施不足导致违约","5. 融资信息披露不实欺诈","6. 政府补贴申请材料造假","7. 融资租赁所有权争议","8. 售后回租合同条款无效","9. 内源性融资股东压制纠纷","10. 投资者关系管理不当"],
+          internalControls: ["1. 融资决策分层授权，严控资金成本","2. 建立资金用途追踪台账，专款专用","3. 投资者尽调与反洗钱合规审查","4. 融资协议法务审核流程","5. 利息计算与还本付息复核","6. 政府补贴专户管理","7. 对赌协议触发预警机制","8. 融资租赁合同审批权限","9. 内源性融资董事会决议","10. 融资后定期信息披露报告"]
+        },
+        { id:9, name:"资产管理", icon:"fa-chart-pie", line:"business", order:11,
+          summary: "固定资产、无形资产、金融资产全周期管理，提升资产效率与合规性。",
+          bizScenarios: [
+            "1. 固定资产采购预算与招投标：投资回报分析、采购决策流程",
+            "2. 资产验收、登记、贴标与领用：资产卡片、使用部门、责任人",
+            "3. 资产折旧/摊销计提与会计政策：方法选择、年限估计、残值率",
+            "4. 资产盘点（年度/半年度）与差异处理：盘点计划、差异原因分析、账务调整",
+            "5. 资产减值测试与计提准备：减值迹象识别、可收回金额测算",
+            "6. 资产报废、处置审批与变卖：审批权限、处置价格、税务处理",
+            "7. 无形资产（专利/软件）管理与摊销：摊销年限、研发资本化后续计量",
+            "8. 金融资产（理财/股票）公允价值计量：公允价值层级、估值模型",
+            "9. 资产租赁（经营租赁/融资租赁）分类：租赁期、折现率、会计处理",
+            "10. 资产保险投保与理赔：险种选择、保额确定、理赔流程"
+          ],
+          financePoints: ["1. 固定资产加速折旧优惠政策适用","2. 资产减值损失税前扣除证据链（评估报告）","3. 资产处置增值税及企业所得税处理","4. 无形资产摊销与研发资本化区分","5. 资产租赁的税会差异（经营租赁vs融资租赁）","6. 金融资产公允价值变动税务处理","7. 资产报废损失专项申报","8. 资产保险费用税前扣除","9. 资产置换的税务处理","10. 资产重组中的特殊性税务处理"],
+          taxRisks: ["1. 资产盘点损失未专项申报，不得扣除","2. 关联方资产交易定价不公允被调整","3. 资产产权不清晰（如无发票）导致折旧争议","4. 资产减值损失未备案不得扣除","5. 资产处置未缴增值税","6. 无形资产摊销年限不合规","7. 租赁资产分类错误税务调整","8. 金融资产收益未申报","9. 资产报废无证明被否定","10. 资产保险理赔收入未缴税"],
+          legalRisks: ["1. 不动产交易中的产权瑕疵及欠税连带","2. 无形资产侵权及许可纠纷","3. 担保资产处置程序违法导致赔偿","4. 资产租赁合同违约","5. 资产盘点差异被认定侵占","6. 金融资产投资亏损纠纷","7. 资产保险理赔争议","8. 资产处置未履行内部审批","9. 无形资产评估价值争议","10. 资产抵押重复抵押"],
+          internalControls: ["1. 资产采购预算与招标流程分离","2. 资产标签化+定期盘点制度，责任到人","3. 资产报废及处置审批权限分级","4. 资产减值测试年度评估","5. 资产租赁合同法务审核","6. 金融资产投资决策委员会","7. 资产保险投保与续保台账","8. 资产处置询价与比价","9. 无形资产台账与摊销复核","10. 资产产权证书归档管理"]
+        },
+        { id:10, name:"税务管理与合规", icon:"fa-file-invoice-dollar", line:"business", order:12,
+          summary: "全税种申报、发票风控、税收优惠、稽查应对，构建税务安全防线。",
+          bizScenarios: [
+            "1. 月度/季度各税种申报：增值税、企业所得税、个税、印花税等及时准确",
+            "2. 发票全生命周期管理：领用、开具、认证、保管、红冲、作废",
+            "3. 税收优惠备案：高新、小微、研发加计扣除、即征即退等政策适用",
+            "4. 关联交易同期资料准备与国别报告：主体文档、本地文档、国别报告",
+            "5. 税务稽查应对与陈述申辩：稽查流程、权利行使、证据准备",
+            "6. 跨境交易代扣代缴：非贸付汇、特许权使用费、股息红利预提税",
+            "7. 税务健康检查与风险自查：税负率分析、发票异常预警",
+            "8. 转让定价分析报告编制：可比性分析、利润区间、定价政策",
+            "9. 留抵退税申请与后续跟踪：条件判断、申请流程、退税资金管理",
+            "10. 税务档案电子化归档与保管：凭证、账簿、申报表、备案资料"
+          ],
+          financePoints: ["1. 各税种申报缴纳及时性，留抵退税运用","2. 税收优惠备查资料完整（高新、小微）","3. 跨境交易转让定价文档准备","4. 税务档案电子化归档","5. 增值税进项税留抵与退税测算","6. 企业所得税预缴与汇算清缴差异","7. 个税综合所得与经营所得区分","8. 印花税合同台账管理","9. 环保税排放量核算","10. 税务风险指标监控（税负率、发票异常）"],
+          taxRisks: ["1. 漏报、错报税种及滞纳金","2. 关联交易定价不合理被特别纳税调整","3. 虚开/接受虚开发票涉嫌刑事风险","4. 税收优惠未备案丧失享受资格","5. 跨境交易未代扣代缴预提税","6. 留抵退税条件不符骗取退税","7. 税务稽查中抗辩不当","8. 转让定价文档未准备","9. 税务档案缺失无法证明","10. 税务风险指标异常触发稽查"],
+          legalRisks: ["1. 偷税、抗税、骗税刑事责任","2. 税务稽查程序抗辩权行使不当","3. 未按规定保存账簿资料面临罚款","4. 跨境税收协定滥用被反避税调查","5. 虚开发票刑事追诉","6. 税务行政处罚听证权利丧失","7. 税务复议诉讼时效错过","8. 税务人员行贿受贿","9. 境外税务合规连带责任","10. 税务举报内部人风险"],
+          internalControls: ["1. 建立税务风险预警指标（税负率、发票异常）","2. 发票全生命周期管理系统（电子发票归档）","3. 聘请税务顾问及定期健康检查","4. 税收优惠备案复核流程","5. 关联交易定价文档年度更新","6. 税务稽查应对预案及模拟","7. 跨境交易税务预审机制","8. 留抵退税申请复核","9. 税务档案电子化与权限控制","10. 税务培训与合规考核"]
+        }
+    ];
+
+    // 数字化转型子模块 - 优化后的10大场景（按逻辑排序）
+    const digitalSubModules = [
+        { id: 101, name: "销售环节", icon: "fa-chart-line", 
+          summary: "客户画像、订单跟踪、预测联动、佣金计算、回款预警、经销商门户、移动拜访，提升销售效率。",
+          scenarios: [
+            "1. 客户360°画像与商机管理：从线索到成交的全流程记录与智能推荐",
+            "2. 销售订单全流程闭环：报价、合同、发货、开票、回款一体化跟踪",
+            "3. 销售预测与库存联动：基于历史数据与市场趋势的预测模型，优化库存水位",
+            "4. 销售佣金自动计算与业绩考核：多维度提成规则、实时业绩看板",
+            "5. 应收账款自动对账与逾期催收：与银行流水、发票自动匹配，分级催收",
+            "6. 价格策略与折扣权限在线审批：多级审批、价格历史追溯、防止低价窜货",
+            "7. 经销商门户：自助下单、对账、返利查询、库存查询",
+            "8. 移动端销售拜访与商机管理：拜访计划、签到、纪要、下一步行动",
+            "9. 销售数据分析与决策支持：区域、产品、客户、渠道多维度分析",
+            "10. 销售合同电子签章与归档：与ERP集成，合同条款自动提取"
+        ] },
+        { id: 102, name: "采购环节", icon: "fa-truck",
+          summary: "供应商全生命周期、采购订单、三单匹配、招标比价、合同电子化、绩效评估，保障采购合规。",
+          scenarios: [
+            "1. 供应商全生命周期管理：准入、评估、分级、淘汰，建立合格供应商库",
+            "2. 采购需求汇总与自动生成采购订单：与库存、销售计划联动，减少人工",
+            "3. 询比价、招标流程在线化：公开透明，价格对比、中标记录可追溯",
+            "4. 采购订单与入库单、发票三单匹配：异常自动预警，避免付款错误",
+            "5. 采购合同电子化审批与签署：合同模板、审批流、电子签章",
+            "6. 供应商绩效评分与异常预警：质量、交期、服务评分，自动提醒",
+            "7. 采购成本分析及价格趋势预测：历史价格曲线、大宗商品指数联动",
+            "8. 采购付款计划与资金联动：账期管理、付款预测、现金流匹配",
+            "9. 采购退货与索赔流程管理：退换货处理、索赔登记、供应商扣款",
+            "10. 供应链协同平台与供应商数据交互：库存共享、订单协同、交货计划"
+        ] },
+        { id: 103, name: "制造环节", icon: "fa-industry",
+          summary: "MRP计划、生产工单、车间排程、成本差异、质量检验、批次追溯，实现精益制造。",
+          scenarios: [
+            "1. 物料需求计划（MRP）自动计算：销售订单、库存、在制品、采购在途综合运算",
+            "2. 生产工单全生命周期管理：工单下达、领料、报工、入库、结案",
+            "3. 车间作业排程与设备状态监控：有限产能排程、设备OEE实时采集",
+            "4. 标准成本与实际成本差异分析：材料、人工、制造费用的差异归因",
+            "5. 在制品盘点与损耗控制：实时库存、损耗率、废品原因分析",
+            "6. 质量检验流程（来料、过程、成品）：检验标准、不合格品处理、质量追溯",
+            "7. 生产看板与实时产量监控：车间大屏、进度追踪、异常报警",
+            "8. 委外加工管理与对账：外协订单、送货单、对账单自动匹配",
+            "9. 产品批次追溯与质量召回：原材料、工序、质检记录全链条追溯",
+            "10. 能源消耗与环保数据采集：能耗实时监控、碳排放核算"
+        ] },
+        { id: 104, name: "财税管理环节", icon: "fa-file-invoice-dollar",
+          summary: "业财税一体化、费用报销、银企直连、发票全生命周期、一键报税、风险预警。",
+          scenarios: [
+            "1. 财务总账、应收、应付、资产一体化：业务单据自动生成凭证",
+            "2. 费用报销在线申请、审批、支付：差旅、采购、日常费用一站式",
+            "3. 银企直连：自动下载银行流水、自动对账、电子回单归档",
+            "4. 发票全生命周期管理：开票、收票、认证、入账、归档、红冲",
+            "5. 增值税申报表自动生成与一键申报：销项、进项、进项转出自动汇总",
+            "6. 企业所得税预缴与汇算清缴数据自动提取：纳税调整项目自动计算",
+            "7. 税务风险预警（税负率、发票异常等）：实时监控、风险推送",
+            "8. 电子会计档案合规归档：满足《电子会计档案管理办法》",
+            "9. 多公司合并报表与抵消处理：内部交易自动抵消、外币折算",
+            "10. 预算编制、执行控制与滚动预测：预算与实际对比、超预算预警"
+        ] },
+        { id: 105, name: "人力资源管理环节", icon: "fa-users",
+          summary: "组织架构、招聘、考勤、薪酬、社保、绩效、培训、自助服务，赋能人才管理。",
+          scenarios: [
+            "1. 员工主数据管理与组织架构：岗位、职级、汇报关系、成本中心",
+            "2. 招聘全流程：需求审批、职位发布、简历筛选、面试评估、录用审批",
+            "3. 考勤排班与加班休假管理：打卡数据、加班规则、年假额度自动计算",
+            "4. 薪酬计算与个税代扣代缴：工资条、个税申报、社保公积金扣缴",
+            "5. 社保公积金自动基数核定与申报：政策更新、基数调整、补缴处理",
+            "6. 绩效考评与360度评估：KPI设定、评分、绩效结果应用",
+            "7. 培训计划、课程、学分管理：培训需求、课程安排、学时记录",
+            "8. 员工自助服务（工资单、请假、证明）：移动端申请、审批",
+            "9. 劳动合同电子签署与到期提醒：合同模板、续签提醒、无固定期限预警",
+            "10. 人才继任与职业发展路径：关键岗位接班人计划、晋升通道"
+        ] },
+        { id: 106, name: "协同办公环节", icon: "fa-cloud",
+          summary: "统一门户、流程引擎、任务协同、文档管理、即时通讯、移动办公，提升组织协作效率。",
+          scenarios: [
+            "1. 统一门户与单点登录（SSO）：一次登录、多系统访问",
+            "2. 流程引擎：审批、报销、合同、采购等业务流程自定义配置",
+            "3. 任务协同与项目里程碑管理：任务分配、进度跟踪、甘特图",
+            "4. 文档管理：版本控制、权限管理、全文检索、在线预览",
+            "5. 即时通讯与视频会议集成：内部沟通、远程会议、录屏记录",
+            "6. 企业知识库与培训资料：文档沉淀、经验分享、培训视频",
+            "7. 车辆、会议室、固定资产借用管理：资源预定、使用记录",
+            "8. 日程管理与会议预约：日历同步、会议邀约、会议室冲突检测",
+            "9. 移动办公APP集成所有业务：移动审批、数据查询、即时消息",
+            "10. 数据驾驶舱与经营决策报表：关键指标、图表钻取、预警推送"
+        ] }
+    ];
+
+    const allStages = [...lifecycleBusinessStages, ...digitalSubModules];
+
+    function renderAllLines() {
+        const lifecycle = lifecycleBusinessStages.filter(s => s.line === "lifecycle").sort((a,b) => a.order - b.order);
+        const business = lifecycleBusinessStages.filter(s => s.line === "business").sort((a,b) => a.order - b.order);
+        const digital = digitalSubModules;
+        renderGrid("lifecycleGrid", lifecycle, "L");
+        renderGrid("businessGrid", business, "B");
+        renderGrid("digitalGrid", digital, "D");
+    }
+    function renderGrid(containerId, stages, prefix) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        if (stages.length === 0) { container.innerHTML = '<div class="no-results">暂无模块</div>'; return; }
+        container.innerHTML = "";
+        stages.forEach((stage, idx) => {
+            const card = document.createElement("div");
+            card.className = "strategy-card";
+            card.setAttribute("data-id", stage.id);
+            const summaryText = stage.summary || (stage.bizScenarios ? stage.bizScenarios[0].substring(0,80) + "…" : "点击查看详情");
+            card.innerHTML = `
+                <div class="card-header">
+                    <div class="stage-icon"><i class="fas ${stage.icon}"></i></div>
+                    <div class="stage-title">
+                        <h3>${escapeHtml(stage.name)}</h3>
+                        <span class="seq" style="font-size:0.7rem; background:#1e2a3e; padding:0.1rem 0.6rem; border-radius:20px;"><i class="fas fa-map-pin"></i> ${prefix}-${idx+1}</span>
+                    </div>
+                </div>
+                <div class="card-preview"><p>${escapeHtml(summaryText)}</p></div>
+            `;
+            card.addEventListener("click", () => openFullDetail(stage.id));
+            container.appendChild(card);
+        });
+    }
+    function escapeHtml(str) { return str.replace(/[&<>]/g, function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+    function openFullDetail(id) {
+        const stage = allStages.find(s => s.id === id);
+        if (!stage) return;
+        document.getElementById("detailIcon").className = `fas ${stage.icon}`;
+        document.getElementById("detailStageName").innerText = stage.name;
+        
+        if (stage.scenarios) {
+            const listItems = stage.scenarios.map(sc => `<li><i class="fas fa-caret-right"></i> ${escapeHtml(sc)}</li>`).join('');
+            const contentHtml = `
+                <div class="detail-card">
+                    <h3><i class="fas fa-bullhorn"></i> 核心业务场景问题 (10大)</h3>
+                    <ul>${listItems}</ul>
+                </div>
+                <div style="text-align:right; font-size:0.75rem; opacity:0.7; margin-top:1rem;">
+                    <i class="fas fa-microchip"></i> 业务场景驱动 · 信息化建设核心痛点
+                </div>
+            `;
+            document.getElementById("detailBodyContent").innerHTML = contentHtml;
+        } else {
+            const buildList = (items, icon) => items.map(item => `<li><i class="fas ${icon}"></i> ${escapeHtml(item)}</li>`).join('');
+            const contentHtml = `
+                <div class="detail-card"><h3><i class="fas fa-bullhorn"></i> 核心业务场景 (10大)</h3><ul>${buildList(stage.bizScenarios, "fa-caret-right")}</ul></div>
+                <div class="grid-2col">
+                    <div class="detail-card"><h3><i class="fas fa-coins"></i> 财税要点</h3><ul>${buildList(stage.financePoints, "fa-circle-dollar")}</ul></div>
+                    <div class="detail-card"><h3><i class="fas fa-skull-crosswalk"></i> 税务风险点</h3><ul>${buildList(stage.taxRisks, "fa-bolt")}</ul></div>
+                    <div class="detail-card"><h3><i class="fas fa-gavel"></i> 法律风险要点</h3><ul>${buildList(stage.legalRisks, "fa-balance-scale")}</ul></div>
+                    <div class="detail-card"><h3><i class="fas fa-chart-line"></i> 内控优化点</h3><ul>${buildList(stage.internalControls, "fa-check-circle")}</ul></div>
+                </div>
+                <div style="text-align:right; font-size:0.75rem; opacity:0.7;"><i class="fas fa-microchip"></i> 业财税法四维穿透</div>
+            `;
+            document.getElementById("detailBodyContent").innerHTML = contentHtml;
+        }
+        document.getElementById("fullDetailPanel").classList.add("active");
+    }
+    function closeFullDetail() { document.getElementById("fullDetailPanel").classList.remove("active"); }
+    document.addEventListener("DOMContentLoaded", () => {
+        renderAllLines();
+        document.getElementById("closeDetailBtn").addEventListener("click", closeFullDetail);
+        document.getElementById("fullDetailPanel").addEventListener("click", (e) => { if(e.target === document.getElementById("fullDetailPanel")) closeFullDetail(); });
+        document.addEventListener("keydown", (e) => { if(e.key === "Escape") closeFullDetail(); });
+    });
+</script>
+</body>
+</html>

@@ -1,3 +1,54 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  :root {
+    /* shadcn/ui base tokens */
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+
+    /* Design Tokens — 架构 §8.1 */
+    --primary: 221.2 83.2% 53.3%;        /* #2563EB blue-600 */
+    --primary-foreground: 210 40% 98%;
+    --primary-light: 214 100% 96.9%;      /* #DBEAFE blue-100 */
+
+    --success: 142.1 76.2% 36.3%;         /* #16A34A green-600 */
+    --success-foreground: 210 40% 98%;
+
+    --warning: 41 96% 49%;                /* #F59E0B amber-500 */
+    --warning-foreground: 210 40% 98%;
+
+    --danger: 0 72.2% 50.6%;              /* #DC2626 red-600 */
+    --danger-foreground: 210 40% 98%;
+
+    /* Neutral / Slate */
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 221.2 83.2% 53.3%;
+
+    --radius: 0.5rem;                     /* 8px */
+  }
+
+  /* Font family — 架构 §8.1 */
+  body {
+    font-family: 'Inter', 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+  }
+
+  code, pre, kbd, samp {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  }
+}
