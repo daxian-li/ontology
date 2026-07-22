@@ -37,6 +37,14 @@ async def disambiguate_pair(id_a: int, id_b: int, db: Session = Depends(get_db))
     return Disambiguator.disambiguate(c1, c2)
 
 
+@router.post("/classify/batch")
+async def batch_classify(db: Session = Depends(get_db)):
+    """批量分类"""
+    result = Classifier.batch_classify(db)
+    db.commit()
+    return result
+
+
 @router.post("/classify/{candidate_id}")
 async def classify_candidate(candidate_id: int, db: Session = Depends(get_db)):
     """对单个候选推荐分类"""
@@ -46,14 +54,6 @@ async def classify_candidate(candidate_id: int, db: Session = Depends(get_db)):
         return result
     except ValueError as e:
         raise HTTPException(404, str(e))
-
-
-@router.post("/classify/batch")
-async def batch_classify(db: Session = Depends(get_db)):
-    """批量分类"""
-    result = Classifier.batch_classify(db)
-    db.commit()
-    return result
 
 
 @router.post("/hierarchy/infer")

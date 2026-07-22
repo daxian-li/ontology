@@ -1,4 +1,4 @@
-wing: project_template
+wing: ontology
 rooms:
 - name: app
   description: Files from app/

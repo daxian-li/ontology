@@ -32,6 +32,45 @@ def _get_providers() -> list[tuple[str, OpenAI, str]]:
     return providers
 
 
+def _format_schema_hint(schema: dict) -> str:
+    """将 JSON Schema 转为 LLM 友好的格式约束提示"""
+    lines = ["\n\n【输出格式要求 — 必须严格遵守】"]
+
+    if "properties" in schema:
+        for key, prop in schema["properties"].items():
+            ptype = prop.get("type", "any")
+            required = key in schema.get("required", [])
+            req_mark = "（必填）" if required else ""
+            lines.append(f"\n## {key}{req_mark}")
+            lines.append(f"类型: {ptype}")
+
+            if ptype == "array" and "items" in prop:
+                item_props = prop["items"].get("properties", {})
+                item_required = prop["items"].get("required", [])
+                if item_props:
+                    lines.append("每个元素必须包含以下字段:")
+                    for fname, fprop in item_props.items():
+                        ftype = fprop.get("type", "any")
+                        enum_hint = ""
+                        if "enum" in fprop:
+                            enum_hint = f"，可选值: {', '.join(fprop['enum'])}"
+                        f_req = "（必填）" if fname in item_required else ""
+                        lines.append(f"  - {fname}: {ftype}{f_req}{enum_hint}")
+                    # 添加具体示例
+                    lines.append("示例元素:")
+                    example = {}
+                    for fname in item_required:
+                        fprop = item_props[fname]
+                        if "enum" in fprop and fprop["enum"]:
+                            example[fname] = fprop["enum"][0]
+                        else:
+                            example[fname] = f"..."
+                    lines.append(f"  {json.dumps(example, ensure_ascii=False)}")
+
+    lines.append("\n请直接输出合法的JSON对象，不要包裹在```json代码块中。")
+    return "\n".join(lines)
+
+
 def _build_messages(
     system_prompt: str, user_prompt: str, few_shots: list[dict] | None = None
 ) -> list[dict]:
@@ -84,15 +123,15 @@ def call_llm(
 
     try:
         if response_format:
+            # Kimi/DeepSeek 不支持 json_schema，用 json_object + 显式格式约束注入 prompt
+            schema_desc = _format_schema_hint(response_format)
+            messages = [dict(m) for m in messages]
+            messages[-1]["content"] += schema_desc
             response = client.chat.completions.create(
                 model=model_name,
                 messages=messages,
                 temperature=settings.LLM_TEMPERATURE,
-                response_format={"type": "json_schema", "json_schema": {
-                    "name": "structured_output",
-                    "strict": False,
-                    "schema": response_format,
-                }},
+                response_format={"type": "json_object"},
                 timeout=settings.LLM_TIMEOUT,
             )
         else:
@@ -128,11 +167,7 @@ def call_llm(
                         model=model_name,
                         messages=messages,
                         temperature=settings.LLM_TEMPERATURE,
-                        response_format={"type": "json_schema", "json_schema": {
-                            "name": "structured_output",
-                            "strict": False,
-                            "schema": response_format,
-                        }},
+                        response_format={"type": "json_object"},
                         timeout=settings.LLM_TIMEOUT,
                     )
                 else:

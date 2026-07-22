@@ -140,5 +140,30 @@
     "5→6": "当前任务的所有测试是否已通过？编码审查是否通过？前端五维对照是否完成？（不受审查模式影响，始终强制执行）",
     "6→7": "全部测试是否通过？测试审查是否通过？",
     "7→完成": "安全加固清单是否逐项确认？部署验证是否通过？"
+  },
+  "version_transition": {
+    "label": "版本过渡（Step 7 → 下一版 Step 0）",
+    "description": "当前版本 Step 7 确认后，执行需求归集→需求评估→迭代规划三步流程",
+    "recipe": ".claude/loops/recipe-version-transition.md",
+    "trigger": "Step 7 confirmed_by 非 null 后，人工触发 Ralph Loop",
+    "applies_to": "L1 活跃项目（自动触发）",
+    "steps": {
+      "1_collect": {
+        "label": "第一步：需求归集",
+        "deliverable": "docs/iterations/{下一版本}_需求归集.md",
+        "confirmed_by": null
+      },
+      "2_evaluate": {
+        "label": "第二步：需求评估",
+        "deliverable": "docs/iterations/{下一版本}_需求评估.md",
+        "confirmed_by": null
+      },
+      "3_plan": {
+        "label": "第三步：迭代规划",
+        "deliverable": "docs/iterations/{下一版本}_迭代计划.md",
+        "requires_human_confirmation": true,
+        "confirmed_by": null
+      }
+    }
   }
 }
